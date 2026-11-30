@@ -30,6 +30,15 @@ struct {
     });
 } verify_map SEC(".maps");
 
+#ifdef LIHA_VERIFY_AND_COUNT
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, __u32);
+    __type(value, __u64);
+} verified_cnt SEC(".maps");
+#endif
+
 /****************************** HASH VERIFICATION AND COMPUTATION ******************************/
 
 /**
@@ -176,7 +185,7 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
     #endif
 
     if (!found_hash) {
-        bpf_printk("Hash option not found\n");
+        liha_log("Hash option not found\n");
         return -1;
     }
 
@@ -245,7 +254,7 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
 
     }
     else {
-        bpf_printk("Invalid option for hash\n");
+        liha_log("Invalid option for hash\n");
     }
 
     #ifdef BPF_DEBUG
@@ -254,7 +263,7 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
     #endif
 
     if (ret != 0) {
-        bpf_printk("Failed to compute hash for verification\n");
+        liha_log("Failed to compute hash for verification\n");
         return -1;
     }
 
@@ -289,7 +298,7 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
         #endif
         return 0;
     } else {
-        bpf_printk("Hash verification FAILED with dynamic key\n");
+        liha_log("Hash verification FAILED with dynamic key\n");
         return -2;
     }
     
@@ -573,6 +582,18 @@ int xdp_ip_hash_verify_func(struct xdp_md *ctx)
 
                 switch (auth_data->action) {
                     case ACTION_ALLOW:
+#ifdef LIHA_VERIFY_AND_COUNT
+                        /* Benchmark variant: count the verified packet and
+                         * drop it here, isolating the verification cost. */
+                        {
+                            __u32 zero = 0;
+                            __u64 *cnt = bpf_map_lookup_elem(&verified_cnt, &zero);
+                            if (cnt)
+                                (*cnt)++;
+                        }
+                        action = XDP_DROP;
+                        break;
+#endif
                         #ifdef BPF_DEBUG 
                         bpf_printk("Action: ALLOW - removing hash option\n");
                         #endif
@@ -581,7 +602,7 @@ int xdp_ip_hash_verify_func(struct xdp_md *ctx)
                             bpf_printk("Hash option removed successfully\n");
                             #endif
                         } else {
-                            bpf_printk("Failed to remove hash option\n");
+                            liha_log("Failed to remove hash option\n");
                         }
                         action = XDP_PASS;
                         break;
@@ -602,14 +623,14 @@ int xdp_ip_hash_verify_func(struct xdp_md *ctx)
                         break;
                 }
             } else if (verify_result == -2) {
-                bpf_printk("SECURITY: Hash verification failed - dropping packet\n");
+                liha_log("SECURITY: Hash verification failed - dropping packet\n");
                 action = XDP_DROP;
             } else {
-                bpf_printk("Hash option not found or verification error, passing packet\n");
+                liha_log("Hash option not found or verification error, passing packet\n");
                 action = XDP_PASS;
             }
         } else {
-            bpf_printk("No IP options found, passing packet through\n");
+            liha_log("No IP options found, passing packet through\n");
             action = XDP_PASS;
         }
     } else if (eth_type == bpf_htons(ETH_P_IPV6)) {
@@ -678,7 +699,7 @@ int xdp_ip_hash_func(struct xdp_md *ctx)
 
         // Only processing UDP
         if (iphdr->protocol != IPPROTO_UDP) {
-            bpf_printk("Not a UDP packet, passing through\n");
+            liha_log("Not a UDP packet, passing through\n");
             action = XDP_PASS;
             goto out;
         }
@@ -696,7 +717,7 @@ int xdp_ip_hash_func(struct xdp_md *ctx)
 
         struct ip_auth_data *auth_data = lookup_auth_key(iphdr->saddr);
         if (!auth_data) {
-            bpf_printk("No authentication key found for source IP, passing without hash\n");
+            liha_log("No authentication key found for source IP, passing without hash\n");
             action = XDP_PASS;
             goto out;
         }
@@ -774,12 +795,12 @@ int xdp_ip_hash_func(struct xdp_md *ctx)
 
         }
         else {
-            bpf_printk("Invalid option for hash\n");
+            liha_log("Invalid option for hash\n");
         }
 
         if (ret == 0) {
             if (add_ip_option_hash(ctx, iphdr, hash_result, auth_data->key) < 0) {
-                bpf_printk("Failed to add hash option\n");
+                liha_log("Failed to add hash option\n");
                 action = XDP_PASS;
             } else {
                 #ifdef BPF_DEBUG 
@@ -787,7 +808,7 @@ int xdp_ip_hash_func(struct xdp_md *ctx)
                 #endif
             }
         } else {
-            bpf_printk("Failed to compute hash\n");
+            liha_log("Failed to compute hash\n");
             action = XDP_PASS;
         }
     } else if (eth_type == bpf_htons(ETH_P_IPV6)) {
@@ -824,6 +845,41 @@ int xdp_pass_func(struct xdp_md *ctx)
     //bpf_printk("Latency in XDP: %d ns\n", total_latency);
 
     return XDP_PASS;
+}
+
+/*
+ * Baseline B: parse the same headers as xdp_ip_hash_verify (Ethernet, IPv4
+ * including the check for the hash option, UDP) and pass the packet.
+ * No key lookup, no crypto: the floor cost of the XDP hook plus parsing.
+ */
+SEC("xdp_parse_pass")
+int xdp_parse_pass_func(struct xdp_md *ctx)
+{
+    void *data_end = (void *)(long)ctx->data_end;
+    void *data = (void *)(long)ctx->data;
+    struct hdr_cursor nh = { .pos = data };
+    struct ethhdr *eth;
+    struct iphdr *iphdr;
+    struct udphdr *udp;
+    int header_size;
+    __u8 *opt;
+
+    if (parse_ethhdr(&nh, data_end, &eth) != bpf_htons(ETH_P_IP))
+        goto out;
+    if (parse_iphdr(&nh, data_end, &iphdr) < 0 || iphdr->protocol != IPPROTO_UDP)
+        goto out;
+    header_size = iphdr->ihl * 4;
+    opt = (__u8 *)(iphdr + 1);
+    if (header_size > 20 && (void *)(opt + 4) <= data_end &&
+        opt[0] == IP_OPT_HASH_ID && opt[1] == IP_OPT_HASH_LEN &&
+        opt[2] == 0x12 && opt[3] == 0x34) {
+        /* hash option present: the verifier would continue from here */
+    }
+    udp = nh.pos;
+    if ((void *)(udp + 1) > data_end)
+        goto out;
+out:
+    return xdp_stats_record_action(ctx, XDP_PASS);
 }
 
 char _license[] SEC("license") = "GPL";

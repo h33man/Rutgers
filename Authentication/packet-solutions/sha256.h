@@ -33,6 +33,16 @@
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_endian.h>
 
+/* Per-packet event logging (bad MAC, missing option, ...). Off by default:
+ * bpf_printk costs about a microsecond per call and lets forged traffic flood
+ * the trace buffer. Build with -DLIHA_LOG_EVENTS to turn it on. Drops are
+ * still counted per action in xdp_stats_map. */
+#ifdef LIHA_LOG_EVENTS
+#define liha_log(fmt, ...) bpf_printk(fmt, ##__VA_ARGS__)
+#else
+#define liha_log(fmt, ...) do { } while (0)
+#endif
+
 #include "../common/parsing_helpers.h"
 #include "../common/rewrite_helpers.h"
 #include "../common/xdp_stats_kern_user.h"

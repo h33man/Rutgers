@@ -293,7 +293,7 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
 
         } else {
             // Use custom SHA256 implementation
-            bpf_printk("Invalid option for hash\n");
+            liha_log("Invalid option for hash\n");
         }
 
         #ifdef BPF_DEBUG
@@ -310,7 +310,7 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
                 #endif
             }
         } else {
-            bpf_printk("Failed to compute hash\n");
+            liha_log("Failed to compute hash\n");
             action = TC_ACT_OK;
         }
         #ifdef BPF_DEBUG

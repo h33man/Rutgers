@@ -1,6 +1,7 @@
 // xdp_loader.c - Loads XDP program with BPF_F_XDP_HAS_FRAGS for jumbo frame (9000 MTU) support
-// Usage: sudo ./xdp_loader <iface> <attach|detach>
+// Usage: sudo ./xdp_loader <iface> <attach|detach> [object.o [program_name]]
 // Example: sudo ./xdp_loader enp175s0f0np0 attach
+//          sudo ./xdp_loader DATA1a attach xdp_prog_kern_05_count.o
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +16,7 @@
 #define PROG_NAME       "xdp_ip_hash_verify_func"
 #define PIN_PATH        "/sys/fs/bpf/xdp_verify"
 
-static int do_attach(const char *iface)
+static int do_attach(const char *iface, const char *obj_file, const char *prog_name)
 {
     struct bpf_object *obj = NULL;
     struct bpf_program *prog = NULL;
@@ -29,10 +30,10 @@ static int do_attach(const char *iface)
         return 1;
     }
 
-    obj = bpf_object__open(OBJ_FILE);
+    obj = bpf_object__open(obj_file);
     if (!obj) {
         fprintf(stderr, "Error: failed to open %s: %s\n",
-                OBJ_FILE, strerror(errno));
+                obj_file, strerror(errno));
         return 1;
     }
 
@@ -45,10 +46,10 @@ static int do_attach(const char *iface)
         bpf_program__set_expected_attach_type(p, BPF_XDP);
     }
 
-    prog = bpf_object__find_program_by_name(obj, PROG_NAME);
+    prog = bpf_object__find_program_by_name(obj, prog_name);
     if (!prog) {
         fprintf(stderr, "Error: program '%s' not found in %s\n",
-                PROG_NAME, OBJ_FILE);
+                prog_name, obj_file);
         bpf_object__close(obj);
         return 1;
     }
@@ -142,8 +143,8 @@ static int do_detach(const char *iface)
 
 int main(int argc, char **argv)
 {
-    if (argc != 3) {
-        fprintf(stderr, "Usage: %s <iface> <attach|detach>\n", argv[0]);
+    if (argc < 3 || argc > 5) {
+        fprintf(stderr, "Usage: %s <iface> <attach|detach> [object.o [program_name]]\n", argv[0]);
         fprintf(stderr, "Example: %s enp175s0f0np0 attach\n", argv[0]);
         return 1;
     }
@@ -152,7 +153,8 @@ int main(int argc, char **argv)
     const char *cmd   = argv[2];
 
     if (strcmp(cmd, "attach") == 0)
-        return do_attach(iface);
+        return do_attach(iface, argc > 3 ? argv[3] : OBJ_FILE,
+                                argc > 4 ? argv[4] : PROG_NAME);
     else if (strcmp(cmd, "detach") == 0)
         return do_detach(iface);
     else {
