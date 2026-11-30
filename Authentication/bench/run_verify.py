@@ -106,7 +106,13 @@ def gen_cmds(system, size, secs):
                     f"--duration {secs} --nsrc 64 --src-offset {off} --key-file /root/bench-secrets/liha.key")
                 for h, off in TREX_HOSTS.items()}
     net, dst = ("10.9", "10.9.0.24") if system == "W" else ("10.10", "10.10.0.24")
-    cpus = ",".join(str(c) for c in range(1, 32, 2))          # 16 threads on node 1
+    if system == "W":
+        cpus = ",".join(str(c) for c in range(1, 32, 2))      # 16 threads on node 1 (WG keeps per-peer order)
+    else:
+        # IPsec: exactly one sender thread per SA. Two threads sharing an SA send its
+        # sequence numbers out of order, and the DUT's anti-replay check then drops
+        # valid packets before decryption (seen in the first M1 run: XfrmInStateSeqError).
+        cpus = ",".join(str(c) for c in range(1, 16, 2))      # 8 threads = 8 SAs per peer
     return {h: (f"/root/liha/bench/blaster -d {dst} -s {size} -t {secs} -c {cpus} "
                 f"-S {','.join(f'{net}.{p}.{k}' for k in range(1, 9))}")
             for h, p in PEERS.items()}
@@ -167,8 +173,12 @@ def cpu_times(cpus):
     return d
 
 
+def xfrm_stat():
+    return {l.split()[0]: int(l.split()[1]) for l in open("/proc/net/xfrm_stat")}
+
+
 def snapshot(cpus):
-    return {"eth": ethtool_stats(), "nft": nft_delivered(), "vc": verified_cnt(),
+    return {"xs": xfrm_stat(), "eth": ethtool_stats(), "nft": nft_delivered(), "vc": verified_cnt(),
             "xdp": xdp_prog_stats(), "cpu": cpu_times(cpus), "t": time.time()}
 
 
@@ -248,6 +258,7 @@ def point(system, n, cpus, size, rep):
         "cpu_busy_pct": busy, "cpu_busy_mean": sum(busy.values()) / len(busy) if busy else None,
         "perf": perf_v, "cycles_per_delivered_pkt": perf_v.get("cycles", 0) / delivered if delivered else None,
         "xdp_prog": xs, "queues": queues, "generators": gres,
+        "xfrm_stat_delta": {k: s1["xs"][k] - s0["xs"][k] for k in s1["xs"] if s1["xs"][k] != s0["xs"][k]},
     }
     mean_busy = r["cpu_busy_mean"] or 0
     r["dut_bottleneck"] = bool(mean_busy >= 95 and (r["rx_out_of_buffer"] + r["rx_discards_phy"] > 0 or nic_rx > delivered * 1.01))
