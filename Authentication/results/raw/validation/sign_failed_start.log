@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/run_sign.py", line 183, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/run_sign.py", line 157, in main
+    peers_sink(True)
+  File "/root/Rutgers/Authentication/bench/run_sign.py", line 41, in peers_sink
+    rv.ssh(h, SINK if on else "nft delete table inet liha_bench 2>/dev/null; true", timeout=30)
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 48, in ssh
+    return sh(f"ssh -o BatchMode=yes root@{host}.sb9.cosmos-lab.org {json.dumps(cmd)}", check=check, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 43, in sh
+    raise RuntimeError(f"{cmd}\n{r.stdout}\n{r.stderr}")
+RuntimeError: ssh -o BatchMode=yes root@srv3.sb9.cosmos-lab.org "nft delete table inet liha_bench 2>/dev/null; nft -f - <<'EOF'\ntable inet liha_bench { counter rx {}\n  chain pre { type filter hook prerouting priority -300; udp dport 9000 counter name rx drop } }\nEOF"
+
+bash: line 1: warning: here-document at line 1 delimited by end-of-file (wanted `EOFntable')
+Error: syntax error, unexpected '{', expecting string or last
+inet liha_bench { counter rx {}n chain pre { type filter hook prerouting priority -300
+                ^
+bash: line 1: udp: command not found
+

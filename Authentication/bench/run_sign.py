@@ -31,9 +31,10 @@ import run_verify as rv  # noqa: E402  (shared helpers: sh, ssh, cores, tunnels,
 
 PEER_OUT = {"srv3": "10.8.9.23", "srv6": "10.8.9.26", "srv7": "10.8.9.27"}
 BLASTER = f"{rv.B}/blaster"
-SINK = ("nft delete table inet liha_bench 2>/dev/null; nft -f - <<'EOF'\n"
-        "table inet liha_bench { counter rx {}\n"
-        "  chain pre { type filter hook prerouting priority -300; udp dport 9000 counter name rx drop } }\nEOF")
+SINK = ("nft delete table inet liha_bench 2>/dev/null; nft add table inet liha_bench && "
+        "nft add counter inet liha_bench rx && "
+        "nft add chain inet liha_bench pre '{ type filter hook prerouting priority -300; }' && "
+        "nft add rule inet liha_bench pre udp dport 9000 counter name rx drop")   # one line: sent over ssh
 
 
 def peers_sink(on):

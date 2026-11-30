@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 264, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 237, in main
+    rv.sh(NFT_M3)
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 43, in sh
+    raise RuntimeError(f"{cmd}\n{r.stdout}\n{r.stderr}")
+RuntimeError: nft delete table inet liha_m3 2>/dev/null; nft -f - <<'EOF'
+table inet liha_m3 { counter wg {}
+ counter esp {}
+  chain pre { type filter hook prerouting priority -301; udp dport 51820 counter name wg; meta l4proto esp counter name esp } }
+EOF
+
+/dev/stdin:2:10-12: Error: syntax error, unexpected esp, expecting string or last
+ counter esp {}
+         ^^^
+/dev/stdin:3:125-125: Error: syntax error, unexpected '}', expecting seq or spi
+  chain pre { type filter hook prerouting priority -301; udp dport 51820 counter name wg; meta l4proto esp counter name esp } }
+                                                                                                                            ^
+/dev/stdin:4:1-1: Error: syntax error, unexpected end of file
+  chain pre { type filter hook prerouting priority -301; udp dport 51820 counter name wg; meta l4proto esp counter name esp } }
+^
+

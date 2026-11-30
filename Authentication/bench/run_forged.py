@@ -17,9 +17,12 @@ Variants (b = valid identifier, bad MAC: full crypto; j = random junk)
   Wj   WireGuard, receiver index not in use
   Gb/Mb IPsec GCM/GMAC, live SPI, random ciphertext + ICV                 -> XfrmInStateProtoError
   Gj/Mj IPsec GCM/GMAC, SPI not installed                                 -> XfrmInNoStates
-WireGuard keeps no reject counters, so for W the count is packets reaching
-IP prerouting on UDP 51820 (nft), minus wg0 rx_dropped; a kprobe check on the
-AEAD decrypt function in the smoke test confirms every one was decrypted.
+WireGuard keeps no reject counters. Wj: packets reaching IP prerouting on UDP
+51820 (the unknown index is dropped by the lookup in softirq, before any queue).
+Wb: WireGuard silently drops packets when its decrypt queue is full (validation
+run: only ~35% of arriving packets were decrypted), so the count is the number
+of chacha20poly1305 decrypt calls, from an fentry probe (overhead measured and
+reported). --kprobe adds the same probe on other variants for validation.
 """
 import argparse
 import json
@@ -34,10 +37,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_verify as rv  # noqa: E402
 
 GEN = "/root/liha/bench/trex"
-NFT_M3 = ("nft delete table inet liha_m3 2>/dev/null; nft -f - <<'EOF'\n"
-          "table inet liha_m3 { counter wg {}\n counter esp {}\n"
-          "  chain pre { type filter hook prerouting priority -301; udp dport 51820 counter name wg; "
-          "meta l4proto esp counter name esp } }\nEOF")
+NFT_M3 = ("nft delete table inet liha_m3 2>/dev/null; nft add table inet liha_m3 && "
+          "nft add counter inet liha_m3 wgc && nft add counter inet liha_m3 espc && "
+          "nft add chain inet liha_m3 pre '{ type filter hook prerouting priority -301; }' && "
+          "nft add rule inet liha_m3 pre udp dport 51820 counter name wgc && "
+          "nft add rule inet liha_m3 pre meta l4proto esp counter name espc")
 
 
 def xfrm_stat():
@@ -139,7 +143,7 @@ def teardown(v):
 
 
 def snap(cpus):
-    return {"eth": rv.ethtool_stats(), "nft": rv.nft_delivered(), "wgc": nft_m3("wg"), "espc": nft_m3("esp"),
+    return {"eth": rv.ethtool_stats(), "nft": rv.nft_delivered(), "wgc": nft_m3("wgc"), "espc": nft_m3("espc"),
             "xs": xfrm_stat(), "wg0": wg0_stats(), "sn": softnet_drops(), "xdp": rv.xdp_prog_stats(),
             "cpu": rv.cpu_times(cpus), "t": time.time()}
 
@@ -158,10 +162,16 @@ def point(v, n, cpus, size, rep, kprobe=False):
     th, gres = rv.run_gens(gen_cmds(v, size, secs, flows))
     time.sleep(rv.WARM)
     kp = None
-    if kprobe:   # validation only (adds overhead): count real AEAD decrypt calls in the window
+    if kprobe or v == "Wb":
+        # Wb: WireGuard drops packets silently when its decrypt queue is full, so the
+        # only exact reject count is the number of AEAD decrypt calls (fentry, low overhead).
+        # Other variants: validation only. The counter is read as a delta over the window.
         fn = "chacha20poly1305_decrypt_sg_inplace" if v[0] == "W" else "crypto_aead_decrypt"
-        kp = subprocess.Popen(["bpftrace", "-q", "-e", f"kprobe:{fn} {{ @n = count(); }} interval:s:{rv.WIN} {{ exit(); }}"],
+        kp = subprocess.Popen(["bpftrace", "-q", "-e",
+                               f"BEGIN {{ printf(\"ready\\n\"); }} kfunc:vmlinux:{fn} {{ @n = count(); }} "
+                               f"interval:s:{rv.WIN} {{ exit(); }}"],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        kp.stdout.readline()     # attached
     s0 = snap(cpus)
     perf = subprocess.Popen(f"perf stat -a -x, -e cycles,instructions -- sleep {rv.WIN}", shell=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -180,7 +190,10 @@ def point(v, n, cpus, size, rep, kprobe=False):
         rejected, how = d("rx_xdp_drop"), "rx_xdp_drop"
     elif v == "Lj":
         rejected, how = s1["nft"][0] - s0["nft"][0], "ip_prerouting_passed"      # options: no GRO merge
-    elif v[0] == "W":
+    elif v == "Wb":
+        rejected, how = None, "fentry_chacha20poly1305_decrypt_calls"            # filled below
+    elif v == "Wj":
+        # unknown index: dropped by the index lookup in softirq, before any queue
         rejected, how = (s1["wgc"][0] - s0["wgc"][0]) - wgd.get("rx_dropped", 0), "udp51820_prerouting_minus_wg0_rx_dropped"
     elif v[1] == "b":
         rejected, how = xs.get("XfrmInStateProtoError", 0), "XfrmInStateProtoError"
@@ -193,6 +206,13 @@ def point(v, n, cpus, size, rep, kprobe=False):
         f = line.split(",")
         if len(f) > 2 and f[0].replace(".", "").isdigit():
             perf_v[f[2]] = float(f[0])
+    kcalls = None
+    if kp:
+        out, _ = kp.communicate()
+        m = re.search(r"@n:\s*(\d+)", out)
+        kcalls = int(m.group(1)) if m else 0
+    if v == "Wb":
+        rejected = kcalls
     nic_rx = d("rx_packets_phy")
     r = {
         "variant": v, "cores": n, "cpus": cpus, "size": size, "rep": rep, "window_s": round(el, 3),
@@ -212,10 +232,7 @@ def point(v, n, cpus, size, rep, kprobe=False):
     if t_hs:
         r["wg_session_age_at_end_s"] = round(time.time() - t_hs, 1)     # must stay < 180 s (REJECT_AFTER_TIME)
         r["wg_handshake"] = hs
-    if kp:
-        out, _ = kp.communicate()
-        m = re.search(r"@n:\s*(\d+)", out)
-        r["kprobe_decrypt_calls"] = int(m.group(1)) if m else None
+    r["decrypt_calls_fentry"] = kcalls
     r["dut_bottleneck"] = bool((r["cpu_busy_mean"] or 0) >= 95 and nic_rx > rejected * 1.01)
     r["gen_error"] = any("error" in g for g in gres.values())
     return r
@@ -251,7 +268,7 @@ def main():
                         print(f"{r['ts']} {v:>3} N={n:<2} {size:>5}B rep{rep}: {r['rejected_mpps']:.3f} Mpps rejected "
                               f"({r['count_source']}) busy {r['cpu_busy_mean'] or 0:.0f}% nic {r['nic_rx_mpps']:.2f} Mpps "
                               f"dut_bottleneck={r['dut_bottleneck']}"
-                              f"{' kprobe=' + str(r.get('kprobe_decrypt_calls')) if a.kprobe else ''}"
+                              f"{' decrypt_calls=' + str(r['decrypt_calls_fentry']) if r['decrypt_calls_fentry'] is not None else ''}"
                               f"{' GEN_ERROR' if r['gen_error'] else ''}", flush=True)
                 teardown(v)
     finally:

@@ -1,0 +1,5 @@
+2026-11-30 14:00:21  W N=12  8192B rep1: 0.793 Mpps 52.00 Gbps busy 100% nic 1.51 Mpps oob 0 dut_bottleneck=True
+2026-11-30 14:01:03  W N=12  8192B rep2: 0.792 Mpps 51.91 Gbps busy 100% nic 1.51 Mpps oob 0 dut_bottleneck=True
+2026-11-30 14:01:45  W N=12  8192B rep3: 0.794 Mpps 52.04 Gbps busy 100% nic 1.51 Mpps oob 0 dut_bottleneck=True
+2026-11-30 14:02:27  W N=12  8192B rep4: 0.794 Mpps 52.03 Gbps busy 100% nic 1.51 Mpps oob 0 dut_bottleneck=True
+2026-11-30 14:03:09  W N=12  8192B rep5: 0.793 Mpps 51.96 Gbps busy 100% nic 1.51 Mpps oob 0 dut_bottleneck=True
