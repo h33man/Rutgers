@@ -54,6 +54,11 @@
 #include <linux/version.h>
 #include <linux/bpf.h>
 #include <linux/btf.h>
+
+/* KF_TRUSTED_ARGS was removed in Linux 6.18+ (trusted args are now the default). */
+#ifndef KF_TRUSTED_ARGS
+#define KF_TRUSTED_ARGS 0
+#endif
 #include <linux/btf_ids.h>
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
 #include <linux/unaligned.h>

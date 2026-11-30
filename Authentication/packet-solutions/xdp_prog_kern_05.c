@@ -113,9 +113,11 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
 
     #pragma unroll
     for (int i = 0; i < 60; i++) {
-        if (i < header_size && (void *)ip_header + i < data_end) {
-            safe_ip_header[i] = *((uint8_t *)ip_header + i);
-        } else if (i < 60) {
+        uint8_t *p = (uint8_t *)ip_header + i;
+        /* p + 1 > data_end is the form the verifier tracks for a 1-byte read. */
+        if (i < header_size && (void *)(p + 1) <= data_end) {
+            safe_ip_header[i] = *p;
+        } else {
             safe_ip_header[i] = 0;
         }
     }

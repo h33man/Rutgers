@@ -16,6 +16,11 @@
     /* Try to include BTF support with fallback */
     #ifdef CONFIG_DEBUG_INFO_BTF
         #include <linux/btf.h>
+
+/* KF_TRUSTED_ARGS was removed in Linux 6.18+ (trusted args are now the default). */
+#ifndef KF_TRUSTED_ARGS
+#define KF_TRUSTED_ARGS 0
+#endif
         #include <linux/bpf.h>
         
         /* Check if btf_ids.h is available */
