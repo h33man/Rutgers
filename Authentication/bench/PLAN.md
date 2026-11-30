@@ -131,3 +131,11 @@ Core matrix: 6 sizes × 7 core counts × 6 systems × (10 s + 5 × 30 s), about 
 ## Switch
 
 No switch details are needed. Every DATA1a link negotiates 100 Gb/s (per `ethtool`). A 9000-byte frame (`ping -M do -s 8972`) passes through the switch between srv3, srv6, srv7 and srv8 in both directions. One early probe from srv3 to srv7 was lost and the retries all succeeded. srv4 is at MTU 1500, so its jumbo path gets the same check before the 8192-byte test.
+
+## M10: state and memory vs number of senders (added after approval)
+- N = 1k, 10k, 100k, 1M for WireGuard peers, IPsec SA pairs + policies, LiHA prefixes. M9 skipped at the user's request.
+- Memory: /proc/meminfo + /proc/slabinfo deltas (WG, IPsec); bpftool map memlock cross-checked with /proc/meminfo (LiHA). Setup time recorded.
+- LiHA key map size raised only for this test: built with -DLIHA_KEY_MAP_MAX=1048576 (default stays 1000).
+- Throughput (a), all systems, comparable: N configured, exactly the same active flows and generators as M1 (TRex 128 sources for LiHA, 24 tunnel flows for WG/IPsec), so the only change from M1 is the table size, 1 core, 64/1500 B.
+- Throughput (b), LiHA and IPsec only: 1k and 100k active senders replayed by TRex (pre-signed / pre-encrypted). WireGuard excluded: each active peer needs a real handshake.
+- LiHA grouped-prefix case (e.g. 1k prefixes covering 1M hosts) is reported separately as LiHA-only.

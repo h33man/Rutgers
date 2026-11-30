@@ -28,12 +28,17 @@ struct ipv4_lpm_key {
 
 /****************************** BPF MAP DEFINITIONS ******************************/
 
+/* Raised only for the state-size benchmark (bench M10): -DLIHA_KEY_MAP_MAX=1048576 */
+#ifndef LIHA_KEY_MAP_MAX
+#define LIHA_KEY_MAP_MAX 1000
+#endif
+
 struct {
     __uint(type, BPF_MAP_TYPE_LPM_TRIE);
     __type(key, struct ipv4_lpm_key);
     __type(value, struct ip_auth_data);
     __uint(map_flags, BPF_F_NO_PREALLOC);
-    __uint(max_entries, 1000);
+    __uint(max_entries, LIHA_KEY_MAP_MAX);
 } src_ip_key_map SEC(".maps");
 
 struct {
