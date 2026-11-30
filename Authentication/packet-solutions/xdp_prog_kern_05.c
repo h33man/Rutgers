@@ -852,8 +852,24 @@ int xdp_pass_func(struct xdp_md *ctx)
  * including the check for the hash option, UDP) and pass the packet.
  * No key lookup, no crypto: the floor cost of the XDP hook plus parsing.
  */
+static __always_inline int parse_like_verifier(struct xdp_md *ctx);
+
 SEC("xdp_parse_pass")
 int xdp_parse_pass_func(struct xdp_md *ctx)
+{
+    parse_like_verifier(ctx);
+    return xdp_stats_record_action(ctx, XDP_PASS);
+}
+
+/* Baseline Bd: same parse, then drop. The floor for verify-and-count. */
+SEC("xdp_parse_drop")
+int xdp_parse_drop_func(struct xdp_md *ctx)
+{
+    parse_like_verifier(ctx);
+    return xdp_stats_record_action(ctx, XDP_DROP);
+}
+
+static __always_inline int parse_like_verifier(struct xdp_md *ctx)
 {
     void *data_end = (void *)(long)ctx->data_end;
     void *data = (void *)(long)ctx->data;
@@ -878,8 +894,9 @@ int xdp_parse_pass_func(struct xdp_md *ctx)
     udp = nh.pos;
     if ((void *)(udp + 1) > data_end)
         goto out;
+    return 1;
 out:
-    return xdp_stats_record_action(ctx, XDP_PASS);
+    return 0;
 }
 
 char _license[] SEC("license") = "GPL";

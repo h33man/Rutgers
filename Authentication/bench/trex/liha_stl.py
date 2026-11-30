@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--rate", default="100%", help="TRex multiplier, e.g. 100%%, 20mpps")
     ap.add_argument("--duration", type=float, default=30)
     ap.add_argument("--nsrc", type=int, default=128)
+    ap.add_argument("--src-offset", type=int, default=0, help="first source = 10.8.9.(100+offset)")
     ap.add_argument("--key-file")
     ap.add_argument("--server", default="127.0.0.1")
     a = ap.parse_args()
@@ -74,13 +75,13 @@ def main():
         key = bytes.fromhex(open(a.key_file).read().strip())
         assert len(key) == 64
     if a.kind == "junk":
-        srcs = [f"10.99.{i // 250}.{i % 250 + 1}" for i in range(a.nsrc)]   # no key for 10.99/16
+        srcs = [f"10.99.{(a.src_offset + i) // 250}.{(a.src_offset + i) % 250 + 1}" for i in range(a.nsrc)]   # no key for 10.99/16
     else:
-        srcs = [f"10.8.9.{100 + i}" for i in range(a.nsrc)]                  # inside 10.8.9.0/24
-        assert a.nsrc <= 150
+        srcs = [f"10.8.9.{100 + a.src_offset + i}" for i in range(a.nsrc)]   # inside 10.8.9.0/24
+        assert 100 + a.src_offset + a.nsrc <= 229   # .230-.253 are the IPsec outer addresses
 
     eth = bytes.fromhex(DUT_MAC.replace(":", "")) + bytes(6) + b"\x08\x00"   # src MAC filled by TRex
-    streams = [STLStream(packet=STLPktBuilder(pkt=Ether(eth + build(a.kind, a.size, key, s, i))),
+    streams = [STLStream(packet=STLPktBuilder(pkt=Ether(eth + build(a.kind, a.size, key, s, a.src_offset + i))),
                          mode=STLTXCont(percentage=100.0 / len(srcs)))
                for i, s in enumerate(srcs)]
 
