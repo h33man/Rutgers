@@ -146,3 +146,21 @@ for all sizes, and the user chose to keep it that way rather than re-run. At 64 
 at either MTU, so per-packet cost is not expected to change. Running at MTU 1500 would also have pushed a 1500-byte packet
 plus the LiHA option (36 B) or tunnel overhead over the MTU, forcing a smaller test size such as 1464 B.
 This is reported as a deviation in results/methodology.md and in the caveats of results/summary.md.
+
+## M5–M10 runners: decisions and deviations (2026-11-30)
+- Chain after the IPsec M1 re-run: bench/sync_peers.sh (identical LiHA code on srv3/6/7), M6, M7, M8, M5, M10. M9 skipped.
+- M5 latency: client **srv6, not srv7** (srv7 has no Vault client certs and no kfunc module). srv4 at 12 cores.
+  LiHA protects both directions (bench/liha_both.sh: XDP verifier + TC signer on each host; striding RQ turned off on
+  srv6 while it runs, then restored). Background load: 1500-byte packets from srv3 at 50% of the system's own M1
+  maximum at 12 cores / 1500 B, for every probe size (M1 has no 512 B point). 3 × 20 s sockperf runs per point.
+- M6: captured on srv7, 20 data packets per system and size (handshakes and keepalives filtered out).
+- M7: 100 × (login + secret GET) with curl -w timings, plus 100 × end-to-end `xdp_bpf_user add-key`.
+- M8: sender srv6 (TC-signed blaster, 16 threads, 1500 B) at 50% of LiHA's M1 12-core 1500 B maximum; srv4 at 12 cores.
+  Phases of 300 s: control, rotation every 60, 10 and 1 s; srv4 and srv6 updated concurrently.
+- xdp_bpf_user: new opt-in LIHA_MAP_ID env var selects a map by id (a host running both the signer and the verifier
+  has two src_ip_key_maps; the name search returns only the oldest). Default behaviour unchanged.
+- M10: memory via /proc/meminfo + /proc/slabinfo deltas (and bpftool bytes_memlock for LiHA, which is a computed
+  figure: ~100 B per entry). LiHA entries are random /32s in 10.0.0.0/8 (outside 10.8.9.0/24), so the lookup for the
+  test traffic walks a dense trie. thr_a uses exactly M1's procedure with N extra senders configured (N = 0, 1k, 1M).
+  thr_b (LiHA and IPsec only) replays one pre-built packet per sender with TRex push_remote; the IPsec SAs there use
+  replay-window 0 (verified in a netns: identical replays are decrypted and delivered; a corrupted ICV is rejected).

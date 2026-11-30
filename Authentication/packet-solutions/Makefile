@@ -4,7 +4,7 @@ CFLAGS += -DBPF_F_XDP_HAS_FRAGS
 LDFLAGS += -L/usr/lib/x86_64-linux-gnu/
 LDLIBS  += -lcurl -lcjson
 
-XDP_TARGETS  := tc_prog_kern_02 xdp_prog_kern_05 xdp_prog_kern_05_count xdp_prog_kern_05_dropunk 
+XDP_TARGETS  := tc_prog_kern_02 xdp_prog_kern_05 xdp_prog_kern_05_count xdp_prog_kern_05_dropunk xdp_prog_kern_05_big 
 USER_TARGETS := xdp_prog_user xdp_bpf_user xdp_use_kfunc xdp_loader
 
 COMMON_DIR := ../common

@@ -92,7 +92,14 @@ static int find_bpf_map(const char *map_name) {
 
 // Initialize by finding existing maps
 static int init_maps(void) {
-    src_ip_key_map_fd = find_bpf_map("src_ip_key_map");
+    /* LIHA_MAP_ID=<id> selects one map explicitly. Needed when a host runs both
+     * the TC signer and the XDP verifier: each has its own src_ip_key_map and the
+     * name search below returns only the oldest. Default behaviour is unchanged. */
+    const char *id_env = getenv("LIHA_MAP_ID");
+    if (id_env && *id_env)
+        src_ip_key_map_fd = bpf_map_get_fd_by_id((__u32)strtoul(id_env, NULL, 10));
+    else
+        src_ip_key_map_fd = find_bpf_map("src_ip_key_map");
 
     if (src_ip_key_map_fd < 0) {
         fprintf(stderr, "ERROR: Could not find src_ip_key_map. Is the BPF program loaded?\n");

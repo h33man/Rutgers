@@ -35,6 +35,7 @@ NET, VAULT = "10.8.9.0/24", "https://10.8.9.28:8200"
 TREX_HOSTS = {"srv3": 0, "srv6": 64}           # host -> source offset (64 sources each)
 PEERS = {"srv3": 3, "srv6": 6, "srv7": 7}
 WARM, WIN = 10, 30
+WG_AFTER_UP = None
 
 
 def sh(cmd, check=True, **kw):
@@ -196,6 +197,8 @@ def wg_fresh_tunnels(tries=3):
     120 s rekey, matching IPsec's static SAs. Returns the handshake check result."""
     for attempt in range(1, tries + 1):
         sh(f"{B}/tunnels.sh wg up")
+        if WG_AFTER_UP:          # M10: extra configured peers, added before the handshakes
+            WG_AFTER_UP()
         t0 = int(time.time())
         for h, p in PEERS.items():      # one ping per flow triggers that interface's handshake
             ssh(h, " ".join(f"ping -c1 -W2 -I 10.9.{p}.{k} 10.9.0.24 >/dev/null 2>&1 &" for k in range(1, 9)) + " wait",
@@ -204,7 +207,7 @@ def wg_fresh_tunnels(tries=3):
         while time.time() < deadline:
             hs = wg_handshakes()
             ok = sum(1 for v in hs.values() if v >= t0)
-            if ok == len(hs) == 8 * len(PEERS):
+            if ok == 8 * len(PEERS):      # extra M10 peers have no endpoint and never handshake
                 return {"peers": len(hs), "handshaked": ok, "attempt": attempt}
             time.sleep(0.5)
     raise RuntimeError(f"WireGuard: only {ok}/{len(hs)} peers completed a handshake after {tries} tries")
