@@ -550,8 +550,13 @@ int xdp_ip_hash_verify_func(struct xdp_md *ctx)
             #ifdef BPF_DEBUG 
             bpf_printk("No authentication key found for source IP %s\n", iphdr->saddr);
             #endif
-
-            action = XDP_PASS;
+#ifdef LIHA_DROP_UNKNOWN
+            /* Benchmark variant (M3 junk, like-for-like with WireGuard/IPsec):
+             * a signed packet from a source with no key is dropped after the lookup. */
+            action = XDP_DROP;
+#else
+            action = XDP_PASS;   /* by design: unauthenticated sources pass */
+#endif
             goto out;
         }
 
