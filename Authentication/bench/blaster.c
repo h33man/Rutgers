@@ -3,12 +3,13 @@
  * blaster - multi-threaded UDP sender using sendmmsg, one pinned thread per CPU.
  *
  *   blaster -d <dst_ip> [-p 9000] -s <ip_len> -t <secs> -c <cpu,cpu,...>
- *           [-S <src_ip,src_ip,...>] [-b 64] [-r <pps_per_thread>]
+ *           [-S <src_ip,src_ip,...>] [-D <dst_ip,dst_ip,...>] [-b 64] [-r <pps_per_thread>]
  *
  * ip_len is the IPv4 packet length before any authentication or tunnel
  * overhead (payload = ip_len - 28). Thread i binds to source port 20000+i and,
  * when -S is given, to source address S[i % n], so RSS and tunnel selectors
- * see distinct flows. Goes through the normal socket path, so TC egress
+ * see distinct flows. With -D, thread i sends to D[i % n] instead of -d (used
+ * when the DUT is the sender and the flows go to several peers / tunnels). Goes through the normal socket path, so TC egress
  * (LiHA signing), WireGuard and xfrm all apply.
  *
  * Prints one JSON line: packets and bytes sent, per-thread and total pps.
@@ -31,7 +32,7 @@
 
 static struct {
 	const char *dst; int port; int ip_len; double secs; int batch; long rate;
-	int ncpu; int cpus[MAX_THREADS]; int nsrc; char *srcs[MAX_THREADS];
+	int ncpu; int cpus[MAX_THREADS]; int nsrc; char *srcs[MAX_THREADS]; int ndst; char *dsts[MAX_THREADS];
 } cfg = { .port = 9000, .batch = 64 };
 
 static atomic_int stop;
@@ -62,7 +63,7 @@ static void *worker(void *arg)
 		exit(1);
 	}
 	struct sockaddr_in dst = { .sin_family = AF_INET, .sin_port = htons(cfg.port) };
-	inet_pton(AF_INET, cfg.dst, &dst.sin_addr);
+	inet_pton(AF_INET, cfg.ndst ? cfg.dsts[id % cfg.ndst] : cfg.dst, &dst.sin_addr);
 	if (connect(fd, (void *)&dst, sizeof(dst))) {
 		perror("connect");
 		exit(1);
@@ -109,7 +110,7 @@ int main(int argc, char **argv)
 {
 	int opt;
 	char *cpus = NULL;
-	while ((opt = getopt(argc, argv, "d:p:s:t:c:S:b:r:")) != -1) {
+	while ((opt = getopt(argc, argv, "d:p:s:t:c:S:D:b:r:")) != -1) {
 		switch (opt) {
 		case 'd': cfg.dst = optarg; break;
 		case 'p': cfg.port = atoi(optarg); break;
@@ -117,12 +118,13 @@ int main(int argc, char **argv)
 		case 't': cfg.secs = atof(optarg); break;
 		case 'c': cpus = optarg; break;
 		case 'S': split(optarg, cfg.srcs, &cfg.nsrc); break;
+		case 'D': split(optarg, cfg.dsts, &cfg.ndst); break;
 		case 'b': cfg.batch = atoi(optarg); break;
 		case 'r': cfg.rate = atol(optarg); break;
 		default: goto usage;
 		}
 	}
-	if (!cfg.dst || cfg.ip_len < 28 || cfg.secs <= 0 || !cpus || cfg.batch < 1 || cfg.batch > MAX_BATCH)
+	if ((!cfg.dst && !cfg.ndst) || cfg.ip_len < 28 || cfg.secs <= 0 || !cpus || cfg.batch < 1 || cfg.batch > MAX_BATCH)
 		goto usage;
 	char *cp[MAX_THREADS];
 	split(cpus, cp, &cfg.ncpu);
@@ -150,6 +152,6 @@ int main(int argc, char **argv)
 	       tot, tot / el, tot * (cfg.ip_len - 28) * 8 / el / 1e9, terr);
 	return 0;
 usage:
-	fprintf(stderr, "usage: %s -d dst -s ip_len -t secs -c cpus [-p port] [-S srcs] [-b batch] [-r pps_per_thread]\n", argv[0]);
+	fprintf(stderr, "usage: %s -d dst -s ip_len -t secs -c cpus [-p port] [-S srcs] [-D dsts] [-b batch] [-r pps_per_thread]\n", argv[0]);
 	return 2;
 }
