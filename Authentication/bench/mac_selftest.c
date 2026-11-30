@@ -123,12 +123,14 @@ int main(int argc, char **argv)
 		LIBBPF_OPTS(bpf_test_run_opts, t,
 			    .data_in = in, .data_size_in = len,
 			    .data_out = out, .data_size_out = sizeof(out),
-			    .repeat = 1);
+			    .repeat = getenv("REPEAT") ? atoi(getenv("REPEAT")) : 1);
 		int fd = strcmp(which, "tc") == 0 ? tc_fd : xdp_fd;
 		if (bpf_prog_test_run_opts(fd, &t)) {
 			printf("%s err=%d\n", which, errno);
 			continue;
 		}
+		if (getenv("REPEAT"))
+			fprintf(stderr, "%s duration_ns=%u\n", which, t.duration);
 		printf("%s ret=%u ", which, t.retval);
 		for (__u32 i = 0; i < t.data_size_out; i++)
 			printf("%02x", out[i]);

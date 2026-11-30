@@ -1,0 +1,10 @@
+# bench/prog_cost.sh srv6 -> srv4, 8192 B, 10 s sockperf tp per mode, tuned hosts, 2026-11-30
+# run_time_ns / run_cnt from kernel BPF stats. One run per point.
+--- OLD code (9fcd5d3, before MAC changes)
+mode 0 size 8192: sign 3667 ns/pkt (1207222 pkts)  verify 1682 ns/pkt (1085770 pkts)
+mode 1 size 8192: sign 3361 ns/pkt (1354441 pkts)  verify 1529 ns/pkt (1116292 pkts)
+mode 2 size 8192: sign 2968 ns/pkt (1368620 pkts)  verify 928 ns/pkt (1189860 pkts)
+--- NEW code (84265b4, TOS/TTL zeroed, key last)
+mode 0 size 8192: sign 3590 ns/pkt (1322743 pkts)  verify 2190 ns/pkt (1282547 pkts)
+mode 1 size 8192: sign 3375 ns/pkt (1327964 pkts)  verify 1660 ns/pkt (1324302 pkts)
+mode 2 size 8192: sign 2992 ns/pkt (1357520 pkts)  verify 929 ns/pkt (1188067 pkts)
