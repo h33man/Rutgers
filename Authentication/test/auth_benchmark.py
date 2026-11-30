@@ -228,12 +228,13 @@ def write_json_results(filename, dst_ip, packet_size, duration,
         with open(filename, 'r') as f:
             data = json.load(f)
             
-            # Ensure chacha_auth dictionary exists in loaded old files
-            if "chacha_auth" not in data.get("results", {}):
-                data["results"]["chacha_auth"] = {
-                    "bandwidth": {}, "bandwidth_std": {}, "rtt": {}, 
-                    "rtt_std": {}, "rtt_min": {}, "rtt_max": {}, "packets_sent": {}
-                }
+            # Ensure newer phase dictionaries exist in loaded old files
+            for ph in ("crypto_auth", "chacha_auth"):
+                if ph not in data.get("results", {}):
+                    data["results"][ph] = {
+                        "bandwidth": {}, "bandwidth_std": {}, "rtt": {},
+                        "rtt_std": {}, "rtt_min": {}, "rtt_max": {}, "packets_sent": {}
+                    }
     else:
         # Create new structure
         data = {
@@ -254,6 +255,10 @@ def write_json_results(filename, dst_ip, packet_size, duration,
                 },
                 "kernel_auth": {
                     "bandwidth": {}, "bandwidth_std": {}, "rtt": {}, 
+                    "rtt_std": {}, "rtt_min": {}, "rtt_max": {}, "packets_sent": {}
+                },
+                "crypto_auth": {
+                    "bandwidth": {}, "bandwidth_std": {}, "rtt": {},
                     "rtt_std": {}, "rtt_min": {}, "rtt_max": {}, "packets_sent": {}
                 },
                 "chacha_auth": {
@@ -324,7 +329,7 @@ Note: Requires sockperf server running on destination:
     parser.add_argument("-o", "--output", default="udp_benchmark_results.json",
                        help="Output JSON file (default: udp_benchmark_results.json)")
     parser.add_argument("-a", "--phase", nargs='+', default=['no_auth'],
-                       help="Phase: no_auth, ebpf_auth, kernel_auth, chacha_auth, or 'art_delay N'")
+                       help="Phase: no_auth, ebpf_auth, kernel_auth, crypto_auth, chacha_auth, or 'art_delay N'")
     
     args = parser.parse_args()
     

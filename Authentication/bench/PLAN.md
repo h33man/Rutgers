@@ -6,6 +6,8 @@ Status: **approved 2026-11-30.** Before any change, each host's original config 
 
 - **MAC definition (changed before any measurement):** `MAC = SHA-256( hdr[20] || key[64] )`. `hdr` is the IPv4 header without options (ihl = 5, tot_len without options), with TOS (DSCP/ECN), TTL and the checksum zeroed, as IPsec AH does. Previously the key came first and TTL/TOS were hashed, so the MAC broke at the first router hop. The reference implementation is `bench/liha_mac.py`. `bench/mac_selftest.py` checks it against the real TC and XDP programs for `use_kfunc` 0, 1 and 2.
 - LiHA under test uses `use_kfunc = 2` (`sha256_crypto.ko`, kernel Crypto API).
+- **mlx5 striding RQ is turned off on the DUT** (`ethtool --set-priv-flags DATA1a rx_striding_rq off`). At MTU 9000 with a multi-buffer XDP program, striding RQ hands XDP a linear area too short for the Ethernet header, so the verifier returned `XDP_ABORTED` for every packet. This is applied to every system for the whole run, and `restore.sh` reverts it.
+- The client for `test/auth_benchmark.py` runs is srv6 (as in your previous runs).
 - TRex is installed in `/root/trex` on srv3/srv6, and Vault data is in `/var/lib/vault-bench` on srv8, because `/opt` is a shared NFS mount on every srv host.
 - Vault: KV v2 key at `secret/networks/<net>/<len>`, mTLS cert auth. Client certs are in `/etc/xdp/certs` (used by `xdp_bpf_user`) and `/etc/liha/certs` (used by `vault_fetch_key`). Server-side secrets live only in `/root/bench-secrets` on srv8.
 

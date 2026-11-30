@@ -1,0 +1,58 @@
+======================================================================
+Sockperf-based UDP Benchmark Tool
+======================================================================
+Configuration:
+  Destination IP: 10.8.9.24
+  Packet size: 8192 bytes
+  Duration: 10 seconds
+  Mode: both
+  Phase: kernel_auth
+  Output: /root/auth_results.json
+
+======================================================================
+Bandwidth Test
+======================================================================
+
+Running bandwidth test...
+  Duration: 10 seconds
+  Packet size: 8192 bytes
+  Running 10 x 1-second tests for std dev...
+    Sample 1: 7654.68 Mbps
+    Sample 2: 7785.73 Mbps
+    Sample 3: 8011.96 Mbps
+    Sample 4: 6279.40 Mbps
+    Sample 5: 7030.45 Mbps
+    Sample 6: 5974.01 Mbps
+    Sample 7: 7745.56 Mbps
+    Sample 8: 5990.58 Mbps
+    Sample 9: 6579.87 Mbps
+    Sample 10: 5909.73 Mbps
+  ✓ Bandwidth: 6896.20 Mbps
+  ✓ Bandwidth std dev: 848.21 Mbps
+  ✓ Packets sent: 1107686
+
+======================================================================
+RTT Test
+======================================================================
+
+Running RTT test...
+  Samples: 100
+  Packet size: 8192 bytes
+  ✓ RTT: 57.837 ± 7.949000 µs
+  ✓ Range: 50.999 - 75.694 µs
+  ✓ Success: 0/0
+
+======================================================================
+Summary
+======================================================================
+Bandwidth: 6896.20 Mbps (6.90 Gbps)
+Packets sent: 1107686
+RTT: 57.837 ± 7.949 µs
+Range: 50.999 - 75.694 µs
+Success: 0/0
+
+✓ Results saved to: /root/auth_results.json
+
+======================================================================
+Complete!
+======================================================================

@@ -1,0 +1,12 @@
+{"phase":"no_auth","size":8192,"client_sent":1959466,"dut_nic_rx":1959526,"dut_udp_delivered":1959487,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"no_auth","size":1500,"client_sent":3247963,"dut_nic_rx":3248015,"dut_udp_delivered":3247973,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"no_auth","size":64,"client_sent":3375204,"dut_nic_rx":3375265,"dut_udp_delivered":3375220,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"ebpf_auth","size":8192,"client_sent":1066840,"dut_nic_rx":1066902,"dut_udp_delivered":1066856,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"ebpf_auth","size":1500,"client_sent":1983966,"dut_nic_rx":1984027,"dut_udp_delivered":1983994,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"ebpf_auth","size":64,"client_sent":2106566,"dut_nic_rx":2106625,"dut_udp_delivered":2106583,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"kernel_auth","size":8192,"client_sent":1107686,"dut_nic_rx":1107747,"dut_udp_delivered":1107702,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"kernel_auth","size":1500,"client_sent":2039910,"dut_nic_rx":2039973,"dut_udp_delivered":2039926,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"kernel_auth","size":64,"client_sent":2194300,"dut_nic_rx":2194361,"dut_udp_delivered":2194316,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"crypto_auth","size":8192,"client_sent":1129111,"dut_nic_rx":1129171,"dut_udp_delivered":1129126,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"crypto_auth","size":1500,"client_sent":2264612,"dut_nic_rx":2264672,"dut_udp_delivered":2264634,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
+{"phase":"crypto_auth","size":64,"client_sent":2470732,"dut_nic_rx":2470792,"dut_udp_delivered":2470748,"dut_udp_errors":0,"dut_rcvbuf_errors":0}
