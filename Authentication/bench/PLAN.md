@@ -8,6 +8,9 @@ Status: **approved 2026-11-30.** Before any change, each host's original config 
 - LiHA under test uses `use_kfunc = 2` (`sha256_crypto.ko`, kernel Crypto API).
 - **mlx5 striding RQ is turned off on the DUT** (`ethtool --set-priv-flags DATA1a rx_striding_rq off`). At MTU 9000 with a multi-buffer XDP program, striding RQ hands XDP a linear area too short for the Ethernet header, so the verifier returned `XDP_ABORTED` for every packet. This is applied to every system for the whole run, and `restore.sh` reverts it.
 - The client for `test/auth_benchmark.py` runs is srv6 (as in your previous runs).
+- Host tuning on srv3, srv4, srv6 and srv7 (user's settings, `bench/tune_host.sh`): governor `performance`; rmem/wmem max 512 MB and default 128 MB; `netdev_max_backlog=30000`; `netdev_budget=600`; DATA1a rings 8192/8192; GRO and `rx-udp-gro-forwarding` on; `rp_filter=0`.
+- TRex v3.08 runs on srv3/srv6 as a background server (`t-rex-64 -i --no-ofed-check`). The configs are in `bench/trex/`, with `port_mtu: 9000` because mlx5 rejects TRex's default MTU of 65518. Traffic profile: `bench/trex/liha_stl.py`, with 128 sources in 10.8.9.0/24, one fixed packet per source.
+- Delivery sink on the DUT: nftables table `inet liha_bench` drops UDP dport 9000 at prerouting (priority -300) and counts the packets as "delivered".
 - TRex is installed in `/root/trex` on srv3/srv6, and Vault data is in `/var/lib/vault-bench` on srv8, because `/opt` is a shared NFS mount on every srv host.
 - Vault: KV v2 key at `secret/networks/<net>/<len>`, mTLS cert auth. Client certs are in `/etc/xdp/certs` (used by `xdp_bpf_user`) and `/etc/liha/certs` (used by `vault_fetch_key`). Server-side secrets live only in `/root/bench-secrets` on srv8.
 

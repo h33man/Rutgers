@@ -1,0 +1,17 @@
+# TRex config for srv6: one 100G port (DATA1a, ConnectX-5 Ex, NUMA 1) + dummy.
+- version: 2
+  interfaces: ['af:00.0', 'dummy']
+  port_limit: 2
+  port_mtu: 9000
+  port_info:
+    - dest_mac: '98:03:9b:7f:72:00'   # srv4 DATA1a (DUT)
+      src_mac:  '98:03:9b:7f:71:d0'
+    - dest_mac: '00:00:00:00:00:00'
+      src_mac:  '00:00:00:00:00:00'
+  c: 10
+  platform:
+    master_thread_id: 1
+    latency_thread_id: 3
+    dual_if:
+      - socket: 1
+        threads: [5,7,9,11,13,15,17,19,21,23]
