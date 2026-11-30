@@ -87,7 +87,7 @@ SETUP = {
     "Bd": lambda: (xdp_attach("xdp_prog_kern_05.o", "xdp_parse_drop_func"), trex("start")),
     "Lc": lambda: (xdp_attach("xdp_prog_kern_05_count.o"), trex("start")),
     "L":  lambda: (xdp_attach(), trex("start")),
-    "W":  lambda: (xdp_detach(), trex("stop"), sh(f"{B}/tunnels.sh wg up")),
+    "W":  lambda: (xdp_detach(), trex("stop")),          # tunnels are rebuilt per point: wg_fresh_tunnels()
     "G":  lambda: (xdp_detach(), trex("stop"), sh(f"{B}/tunnels.sh ipsec gcm up")),
     "M":  lambda: (xdp_detach(), trex("stop"), sh(f"{B}/tunnels.sh ipsec gmac up")),
 }
@@ -172,7 +172,36 @@ def snapshot(cpus):
             "xdp": xdp_prog_stats(), "cpu": cpu_times(cpus), "t": time.time()}
 
 
+def wg_handshakes():
+    """{peer pubkey: latest handshake unix time} on the DUT's wg0."""
+    out = sh("wg show wg0 latest-handshakes", check=False)
+    return {l.split()[0]: int(l.split()[1]) for l in out.splitlines() if len(l.split()) == 2}
+
+
+def wg_fresh_tunnels(tries=3):
+    """Bring WireGuard up with new keys and complete every peer's handshake *before*
+    any load starts. Without this, at N=1 the flood fills the only core and the
+    handshake packets are dropped, so no session ever forms and nothing is delivered.
+    A fresh session per point also keeps every 40 s window clear of WireGuard's
+    120 s rekey, matching IPsec's static SAs. Returns the handshake check result."""
+    for attempt in range(1, tries + 1):
+        sh(f"{B}/tunnels.sh wg up")
+        t0 = int(time.time())
+        for h, p in PEERS.items():      # one ping per flow triggers that interface's handshake
+            ssh(h, " ".join(f"ping -c1 -W2 -I 10.9.{p}.{k} 10.9.0.24 >/dev/null 2>&1 &" for k in range(1, 9)) + " wait",
+                check=False, timeout=30)
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            hs = wg_handshakes()
+            ok = sum(1 for v in hs.values() if v >= t0)
+            if ok == len(hs) == 8 * len(PEERS):
+                return {"peers": len(hs), "handshaked": ok, "attempt": attempt}
+            time.sleep(0.5)
+    raise RuntimeError(f"WireGuard: only {ok}/{len(hs)} peers completed a handshake after {tries} tries")
+
+
 def point(system, n, cpus, size, rep):
+    wg = wg_fresh_tunnels() if system == "W" else None
     sh("nft reset counter inet liha_bench delivered")
     th, gres = run_gens(gen_cmds(system, size, WARM + WIN + 2))
     time.sleep(WARM)
@@ -185,7 +214,9 @@ def point(system, n, cpus, size, rep):
         t.join()
     el = s1["t"] - s0["t"]
     e0, e1 = s0["eth"], s1["eth"]
-    d = lambda k: e1.get(k, 0) - e0.get(k, 0)
+    def d(k):
+        v = e1.get(k, 0) - e0.get(k, 0)
+        return v + (1 << 32) if v < 0 else v      # 32-bit firmware counters (rx_out_of_buffer) wrap
     pk = s1["nft"][0] - s0["nft"][0]
     by = s1["nft"][1] - s0["nft"][1]
     if system == "Lc":
@@ -221,6 +252,10 @@ def point(system, n, cpus, size, rep):
     mean_busy = r["cpu_busy_mean"] or 0
     r["dut_bottleneck"] = bool(mean_busy >= 95 and (r["rx_out_of_buffer"] + r["rx_discards_phy"] > 0 or nic_rx > delivered * 1.01))
     r["gen_error"] = any("error" in g for g in gres.values())
+    if wg is not None:
+        hs1 = wg_handshakes()   # a handshake inside the window would mean a rekey under load
+        wg["rekeyed_in_window"] = sum(1 for v in hs1.values() if v > s0["t"])
+        r["wg_handshake"] = wg
     return r
 
 
