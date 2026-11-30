@@ -76,12 +76,18 @@ def main():
             check(f"sign {n}B: TC output equals reference", ret == TC_ACT_OK and pkt == exp,
                   f"ret={ret} got_mac={pkt[24:56].hex()} want={exp[24:56].hex()}")
 
+        tos_pkt = ipv4_udp(512, tos=0xb9)
+        (ret, pkt), = run(mode, [("tc", tos_pkt)])
+        check("sign with DSCP/ECN set: TC output equals reference",
+              ret == TC_ACT_OK and pkt == lm.sign_ipv4(tos_pkt, KEY), f"ret={ret}")
+
         s1500 = lm.sign_ipv4(orig[1500], KEY)
         bad_mac = bytearray(s1500); bad_mac[30] ^= 1
         outside = ipv4_udp(512, src="192.168.1.1")
         cases = [("xdp", lm.sign_ipv4(orig[n], KEY)) for n in sizes] + [
             ("xdp", set_field(s1500, 8, 63)),       # TTL decremented by a router
-            ("xdp", set_field(s1500, 1, 0x04)),     # ECN changed (CE/ECT)
+            ("xdp", set_field(s1500, 1, 0x03)),     # ECN set to CE by a router
+            ("xdp", set_field(s1500, 1, 0xb8)),     # DSCP rewritten (EF)
             ("xdp", bytes(bad_mac)),
             ("xdp", set_field(s1500, 15, 99)),      # source changed, still inside 10/8
             ("tc", outside),
@@ -94,11 +100,12 @@ def main():
                   lm.ip_checksum(pkt[:20]) == 0, f"ret={ret} len={len(pkt)} want={len(orig[n])}")
         r = res[len(sizes):]
         check("TTL changed in transit: still accepted", r[0][0] == XDP_PASS, f"ret={r[0][0]}")
-        check("TOS/ECN changed: rejected (TOS is hashed unless LIHA_CLEAR_TOS)", r[1][0] == XDP_DROP, f"ret={r[1][0]}")
-        check("flipped MAC bit: dropped", r[2][0] == XDP_DROP, f"ret={r[2][0]}")
-        check("forged source in prefix: dropped", r[3][0] == XDP_DROP, f"ret={r[3][0]}")
-        check("source without key: TC leaves packet unchanged", r[4] == (TC_ACT_OK, outside), f"ret={r[4][0]}")
-        check("source without key: XDP passes it", r[5][0] == XDP_PASS, f"ret={r[5][0]}")
+        check("ECN changed in transit: still accepted", r[1][0] == XDP_PASS, f"ret={r[1][0]}")
+        check("DSCP changed in transit: still accepted", r[2][0] == XDP_PASS, f"ret={r[2][0]}")
+        check("flipped MAC bit: dropped", r[3][0] == XDP_DROP, f"ret={r[3][0]}")
+        check("forged source in prefix: dropped", r[4][0] == XDP_DROP, f"ret={r[4][0]}")
+        check("source without key: TC leaves packet unchanged", r[5] == (TC_ACT_OK, outside), f"ret={r[5][0]}")
+        check("source without key: XDP passes it", r[6][0] == XDP_PASS, f"ret={r[6][0]}")
 
     print("ALL PASS" if not failures else f"{failures} FAILURE(S)")
     sys.exit(1 if failures else 0)

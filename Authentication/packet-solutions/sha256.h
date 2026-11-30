@@ -327,8 +327,8 @@ static int sha256_final(BYTE hash[])
  * @options_len: bytes of IP options present in the original packet
  *
  * Options are removed (ihl = 5, tot_len without options) and fields that
- * routers change in transit are zeroed: TTL and header checksum, plus the
- * TOS byte (DSCP/ECN) when LIHA_CLEAR_TOS is defined.
+ * routers may change in transit are zeroed, as IPsec AH does (RFC 4302):
+ * TOS byte (DSCP/ECN), TTL and header checksum.
  * Sender (TC) and receiver (XDP) must both use this so the inputs match.
  */
 static __always_inline void liha_mac_input(struct iphdr *h, int options_len)
@@ -337,9 +337,7 @@ static __always_inline void liha_mac_input(struct iphdr *h, int options_len)
     h->tot_len = bpf_htons(bpf_ntohs(h->tot_len) - options_len);
     h->ttl = 0;
     h->check = 0;
-#ifdef LIHA_CLEAR_TOS
     h->tos = 0;
-#endif
 }
 
 /**
