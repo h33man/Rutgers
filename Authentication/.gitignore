@@ -61,6 +61,12 @@ xdp_pass_user
 xdp_load_and_stats
 xdp_prog_user
 af_xdp_user
+xdp_bpf_user
+xdp_use_kfunc
+udp_client
+vault_fetch_key
+udp_bench
+udp_echo_server
 
 # tracing userspace programs
 trace_load_and_stats

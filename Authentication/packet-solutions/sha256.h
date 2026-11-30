@@ -28,6 +28,7 @@
 #include <linux/in.h>
 #include <linux/if_ether.h>
 #include <linux/types.h>
+#include <linux/ip.h>
 #include <linux/pkt_cls.h>
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_endian.h>
@@ -321,12 +322,35 @@ static int sha256_final(BYTE hash[])
 }
 
 /**
+ * liha_mac_input - turn a copy of an IPv4 header into the 20-byte MAC input.
+ * @h:           copy of the IPv4 header (never the packet itself)
+ * @options_len: bytes of IP options present in the original packet
+ *
+ * Options are removed (ihl = 5, tot_len without options) and fields that
+ * routers change in transit are zeroed: TTL and header checksum, plus the
+ * TOS byte (DSCP/ECN) when LIHA_CLEAR_TOS is defined.
+ * Sender (TC) and receiver (XDP) must both use this so the inputs match.
+ */
+static __always_inline void liha_mac_input(struct iphdr *h, int options_len)
+{
+    h->ihl = 5;
+    h->tot_len = bpf_htons(bpf_ntohs(h->tot_len) - options_len);
+    h->ttl = 0;
+    h->check = 0;
+#ifdef LIHA_CLEAR_TOS
+    h->tos = 0;
+#endif
+}
+
+/**
  * Compute keyed hash with dynamic key (custom SHA256).
  * Used when use_kfunc = 0.
  *
+ * MAC = SHA-256( hdr[20] || key[64] ), hdr prepared by liha_mac_input().
+ *
  * Input layout:
- *   temp->buffer[0  .. 63]  64-byte key from LPM map
- *   temp->buffer[64 .. 83]  20 bytes of IP header (fixed size)
+ *   temp->buffer[0  .. 19]  20 bytes of IP header (fixed size)
+ *   temp->buffer[20 .. 83]  64-byte key from LPM map
  * Total: 84 bytes = one full 64-byte block + 20-byte remainder.
  *
  * OPTIMIZATION 7: Eliminate sha256_update entirely for this call path.
@@ -354,7 +378,6 @@ static int compute_keyed_hash_from_map_dynamic(
     __u32 key = 0;
     struct { BYTE buffer[128]; WORD m[64]; } *temp;
     SHA256_CTX *ctx;
-    size_t hdr_len;
 
     temp = bpf_map_lookup_elem(&sha256_temp_map, &key);
     if (!temp)
@@ -364,14 +387,15 @@ static int compute_keyed_hash_from_map_dynamic(
     if (!ctx)
         return -1;
 
-    hdr_len = data_len < 20 ? data_len : 20;
+    /* Callers always pass a 20-byte header; data_len is kept for the API. */
+    if (data_len != 20)
+        return -1;
 
-    /* Zero the entire temp buffer first to prevent stale map data
-     * from corrupting bytes between hdr_len and 20 */
     __builtin_memset(temp->buffer, 0, 128);
 
-    __builtin_memcpy(temp->buffer,      dynamic_key, 64);
-    __builtin_memcpy(temp->buffer + 64, data, 20);  
+    /* Header first, key last. */
+    __builtin_memcpy(temp->buffer,      data, 20);
+    __builtin_memcpy(temp->buffer + 20, dynamic_key, 64);
 
     if (sha256_init() < 0)
         return -1;
@@ -380,7 +404,7 @@ static int compute_keyed_hash_from_map_dynamic(
     if (!ctx)
         return -1;
 
-    /* Phase 1: first 64 bytes (key) */
+    /* Phase 1: first 64 bytes (header + key[0..43]) */
     __builtin_memcpy(ctx->data, temp->buffer, 64);
     if (sha256_transform() < 0)
         return -1;
@@ -391,10 +415,10 @@ static int compute_keyed_hash_from_map_dynamic(
     ctx->bitlen  = 512;
     ctx->datalen = 0;
 
-    /* Phase 2: exactly 20 bytes of data, rest already zeroed */
+    /* Phase 2: remaining 20 bytes (key[44..63]), rest zeroed */
     __builtin_memset(ctx->data, 0x00, 64);
     __builtin_memcpy(ctx->data, temp->buffer + 64, 20);
-    ctx->datalen = (__u32)hdr_len;
+    ctx->datalen = 20;
 
     return sha256_final(hash);
 }

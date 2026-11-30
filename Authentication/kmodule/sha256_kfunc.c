@@ -220,12 +220,12 @@ __bpf_kfunc int bpf_sha256_hash(const __u8 *key, __u32 key_len,
     
     bpf_sha256_init(&ctx);
     
-    // Hash key first, then data (simple keyed hash, not full HMAC)
-    ret = bpf_sha256_update(&ctx, key, key_len);
+    // Hash data first, then key: SHA-256(data || key) (keyed hash, not HMAC)
+    ret = bpf_sha256_update(&ctx, data, data_len);
     if (ret)
         return ret;
-        
-    ret = bpf_sha256_update(&ctx, data, data_len);
+
+    ret = bpf_sha256_update(&ctx, key, key_len);
     if (ret)
         return ret;
         

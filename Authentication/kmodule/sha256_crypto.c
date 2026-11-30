@@ -69,7 +69,7 @@ static DEFINE_PER_CPU(struct shash_desc *, sha256_desc);
 __bpf_kfunc_start_defs();
 
 /**
- * bpf_sha256_keyed_hash - compute SHA-256(key || data)
+ * bpf_sha256_keyed_hash - compute SHA-256(data || key)
  * @key:      pointer to key bytes (BPF-trusted)
  * @key_len:  length of key, must be <= 64
  * @data:     pointer to data bytes (BPF-trusted)
@@ -92,8 +92,9 @@ __bpf_kfunc int bpf_sha256_keyed_hash(const __u8 *key,  __u32 key_len,
     if (key_len > SHA256_MAX_KEY || data_len > SHA256_MAX_DATA)
         return -EINVAL;
 
-    memcpy(combined, key, key_len);
-    memcpy(combined + key_len, data, data_len);
+    /* Data first, key last. */
+    memcpy(combined, data, data_len);
+    memcpy(combined + data_len, key, key_len);
 
     desc = get_cpu_var(sha256_desc);
     ret = crypto_shash_digest(desc, combined, key_len + data_len, hash);

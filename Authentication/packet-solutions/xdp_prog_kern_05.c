@@ -181,9 +181,7 @@ static __always_inline int verify_ip_hash_with_key(struct xdp_md *ctx,
     }
 
     verify_ctx->original_header = *safe_ip;
-    verify_ctx->original_header.ihl = 5;
-    verify_ctx->original_header.tot_len = bpf_htons(bpf_ntohs(verify_ctx->original_header.tot_len) - options_len);
-    verify_ctx->original_header.check = 0;
+    liha_mac_input(&verify_ctx->original_header, options_len);
 
     #ifdef BPF_DEBUG
     t6 = bpf_ktime_get_ns();
@@ -708,6 +706,10 @@ int xdp_ip_hash_func(struct xdp_md *ctx)
         #endif
 
         iphdr->check = 0;
+
+        /* MAC input: a copy of the header, never the packet itself. */
+        verify_ctx->original_header = *iphdr;
+        liha_mac_input(&verify_ctx->original_header, header_size - (int)sizeof(struct iphdr));
 
         #ifdef BPF_DEBUG 
         bpf_printk("=== Processing packet for hash addition with dynamic key ===\n");

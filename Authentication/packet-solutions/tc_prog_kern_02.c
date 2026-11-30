@@ -233,6 +233,10 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
 
         iphdr->check = 0;
 
+        /* MAC input: a copy of the header, never the packet itself. */
+        struct iphdr mac_hdr = *iphdr;
+        liha_mac_input(&mac_hdr, header_size - (int)sizeof(struct iphdr));
+
         #ifdef BPF_DEBUG 
         bpf_printk("=== Processing packet for hash addition with dynamic key ===\n");
         #endif
@@ -245,7 +249,7 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
             bpf_printk("Using custom SHA256 for hash\n");
             #endif
 
-            ret = compute_keyed_hash_from_map_dynamic((BYTE *)iphdr, header_size,
+            ret = compute_keyed_hash_from_map_dynamic((BYTE *)&mac_hdr, sizeof(mac_hdr),
                                                            hash_result, auth_data->key);
         }
         else if (config_ctx->use_kfunc == 1) {
@@ -255,7 +259,7 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
             #endif
             
             ret = bpf_sha256_hash(auth_data->key, 64,
-                           (BYTE *)iphdr, header_size, hash_result);
+                           (BYTE *)&mac_hdr, sizeof(mac_hdr), hash_result);
         }
         else if (config_ctx->use_kfunc == 2) {
             // Use crypto SHA256 kfunc
@@ -264,7 +268,7 @@ int tc_ip_hash_func(struct __sk_buff *ctx)
             #endif
             
             ret = bpf_sha256_keyed_hash(auth_data->key, 64,
-                           (BYTE *)iphdr, header_size, hash_result);
+                           (BYTE *)&mac_hdr, sizeof(mac_hdr), hash_result);
         }
         else if (config_ctx->use_kfunc == 3) {
             // Use custom CHACHA20-POLY1305 implementation
