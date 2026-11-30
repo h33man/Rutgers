@@ -1,6 +1,13 @@
 # LiHA benchmark — test plan (part 1)
 
-Status: **draft, awaiting approval.** Until it is approved, nothing on any host has been changed. The only things done so far are read-only inventory and config snapshots, saved in `/root/bench-baseline-config/<host>/`.
+Status: **approved 2026-11-30.** Before any change, each host's original config was snapshotted to `/root/bench-baseline-config/<host>/`.
+
+### Decisions made after approval
+
+- **MAC definition (changed before any measurement):** `MAC = SHA-256( hdr[20] || key[64] )`. `hdr` is the IPv4 header without options (ihl = 5, tot_len without options), with TOS (DSCP/ECN), TTL and the checksum zeroed, as IPsec AH does. Previously the key came first and TTL/TOS were hashed, so the MAC broke at the first router hop. The reference implementation is `bench/liha_mac.py`. `bench/mac_selftest.py` checks it against the real TC and XDP programs for `use_kfunc` 0, 1 and 2.
+- LiHA under test uses `use_kfunc = 2` (`sha256_crypto.ko`, kernel Crypto API).
+- TRex is installed in `/root/trex` on srv3/srv6, and Vault data is in `/var/lib/vault-bench` on srv8, because `/opt` is a shared NFS mount on every srv host.
+- Vault: KV v2 key at `secret/networks/<net>/<len>`, mTLS cert auth. Client certs are in `/etc/xdp/certs` (used by `xdp_bpf_user`) and `/etc/liha/certs` (used by `vault_fetch_key`). Server-side secrets live only in `/root/bench-secrets` on srv8.
 
 ## 1. Testbed (from inventory, 2026-11-30)
 
