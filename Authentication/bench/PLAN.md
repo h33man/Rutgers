@@ -139,3 +139,10 @@ No switch details are needed. Every DATA1a link negotiates 100 Gb/s (per `ethtoo
 - Throughput (a), all systems, comparable: N configured, exactly the same active flows and generators as M1 (TRex 128 sources for LiHA, 24 tunnel flows for WG/IPsec), so the only change from M1 is the table size, 1 core, 64/1500 B.
 - Throughput (b), LiHA and IPsec only: 1k and 100k active senders replayed by TRex (pre-signed / pre-encrypted). WireGuard excluded: each active peer needs a real handshake.
 - LiHA grouped-prefix case (e.g. 1k prefixes covering 1M hosts) is reported separately as LiHA-only.
+
+## Deviation: MTU 9000 for all sizes (user decision, 2026-11-30)
+The plan said MTU 1500 except for the 8192-byte test. M1 and M2 actually ran with MTU 9000 on DATA1a of every host
+for all sizes, and the user chose to keep it that way rather than re-run. At 64 B and 1500 B no packet is fragmented
+at either MTU, so per-packet cost is not expected to change. Running at MTU 1500 would also have pushed a 1500-byte packet
+plus the LiHA option (36 B) or tunnel overhead over the MTU, forcing a smaller test size such as 1464 B.
+This is reported as a deviation in results/methodology.md and in the caveats of results/summary.md.
