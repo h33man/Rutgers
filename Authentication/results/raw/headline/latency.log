@@ -1,0 +1,94 @@
+2026-12-01 13:16:02 A unloaded    64B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:16:25 A unloaded    64B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:16:49 A unloaded    64B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:17:12 A unloaded   512B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:17:35 A unloaded   512B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:17:59 A unloaded   512B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:18:22 A unloaded  1500B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:18:46 A unloaded  1500B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:19:09 A unloaded  1500B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:19:46 A loaded      64B rep1: p50 None p99 None p99.9 None us  dut_rx 3.75 Mpps
+2026-12-01 13:20:18 A loaded      64B rep2: p50 None p99 None p99.9 None us  dut_rx 3.75 Mpps
+2026-12-01 13:20:51 A loaded      64B rep3: p50 None p99 None p99.9 None us  dut_rx 3.75 Mpps
+2026-12-01 13:21:23 A loaded     512B rep1: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:21:56 A loaded     512B rep2: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:22:28 A loaded     512B rep3: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:23:01 A loaded    1500B rep1: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:23:33 A loaded    1500B rep2: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:24:06 A loaded    1500B rep3: p50 None p99 None p99.9 None us  dut_rx 3.74 Mpps
+2026-12-01 13:24:44 L unloaded    64B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:25:08 L unloaded    64B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:25:31 L unloaded    64B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:25:54 L unloaded   512B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:26:18 L unloaded   512B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:26:41 L unloaded   512B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:27:04 L unloaded  1500B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:27:28 L unloaded  1500B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:27:51 L unloaded  1500B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:28:45 L loaded      64B rep1: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:29:17 L loaded      64B rep2: p50 None p99 None p99.9 None us  dut_rx 3.41 Mpps
+2026-12-01 13:29:50 L loaded      64B rep3: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:30:22 L loaded     512B rep1: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:30:55 L loaded     512B rep2: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:31:27 L loaded     512B rep3: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:32:00 L loaded    1500B rep1: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:32:32 L loaded    1500B rep2: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:33:05 L loaded    1500B rep3: p50 None p99 None p99.9 None us  dut_rx 3.40 Mpps
+2026-12-01 13:33:47 W unloaded    64B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:34:14 W unloaded    64B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:34:42 W unloaded    64B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:35:09 W unloaded   512B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:35:37 W unloaded   512B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:36:04 W unloaded   512B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:36:31 W unloaded  1500B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:36:59 W unloaded  1500B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:37:26 W unloaded  1500B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:38:07 W loaded      64B rep1: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:38:42 W loaded      64B rep2: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:39:17 W loaded      64B rep3: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:39:53 W loaded     512B rep1: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:40:28 W loaded     512B rep2: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:41:03 W loaded     512B rep3: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:41:38 W loaded    1500B rep1: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:42:14 W loaded    1500B rep2: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:42:49 W loaded    1500B rep3: p50 None p99 None p99.9 None us  dut_rx 0.46 Mpps
+2026-12-01 13:43:17 G unloaded    64B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:43:40 G unloaded    64B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:44:04 G unloaded    64B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:44:27 G unloaded   512B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:44:50 G unloaded   512B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:45:14 G unloaded   512B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:45:37 G unloaded  1500B rep1: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:46:00 G unloaded  1500B rep2: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:46:24 G unloaded  1500B rep3: p50 None p99 None p99.9 None us  dut_rx 0.00 Mpps
+2026-12-01 13:46:57 G loaded      64B rep1: p50 None p99 None p99.9 None us  dut_rx 2.34 Mpps
+2026-12-01 13:47:28 G loaded      64B rep2: p50 None p99 None p99.9 None us  dut_rx 2.34 Mpps
+2026-12-01 13:47:59 G loaded      64B rep3: p50 None p99 None p99.9 None us  dut_rx 2.34 Mpps
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/m5_latency.py", line 167, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/m5_latency.py", line 141, in main
+    r = sockperf(system, size, a.secs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/m5_latency.py", line 77, in sockperf
+    out = rv.ssh(CLIENT, f"sockperf ping-pong -i {srv} -p {PORT} --client_ip {cli} -t {secs} -m {size - 28} --mps 10000 --full-rtt",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 61, in ssh
+    return sh(f"ssh -o BatchMode=yes root@{host}.sb9.cosmos-lab.org {json.dumps(cmd)}", check=check, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 54, in sh
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, **kw)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

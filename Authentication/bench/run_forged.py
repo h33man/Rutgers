@@ -154,7 +154,19 @@ def point(v, n, cpus, size, rep, kprobe=False):
         rv.trex("stop")
         hs = rv.wg_fresh_tunnels()
         t_hs = time.time()
-        flows = wg_indices() if v == "Wb" else wg_junk_flows()
+        if v == "Wb":
+            for attempt in range(3):      # the capture occasionally misses some peers' packets
+                try:
+                    flows = wg_indices()
+                    break
+                except RuntimeError as e:
+                    print(f"  retry {attempt + 1}: {e}", flush=True)
+                    hs = rv.wg_fresh_tunnels()
+                    t_hs = time.time()
+            else:
+                raise RuntimeError("WireGuard: receiver index capture failed 3 times")
+        else:
+            flows = wg_junk_flows()
         rv.trex("start")
     elif v[0] in "GM":
         flows = esp_flows()

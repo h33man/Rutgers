@@ -8,7 +8,8 @@ Every system protects both directions:
      (XDP) + signs replies (TC) -- bench/liha_both.sh on each host
   W  WireGuard (srv6 wgb0 10.9.6.1 <-> 10.9.0.24)
   G  IPsec AES-GCM, M IPsec GMAC (10.10.6.1 <-> 10.10.0.24)
-Probe sizes 64, 512, 1500 B (IP length before authentication). Each point:
+Probe rate fixed at 10,000 messages/s (--mps 10000: sockperf 3.7 without a fixed rate often
+reports "No valid observations"). Probe sizes 64, 512, 1500 B (IP length before authentication). Each point:
 --reps runs of sockperf ping-pong --full-rtt for --secs; p50 / p99 / p99.9 RTT.
 Loaded: background traffic from srv3 at 50% of that system's own M1 maximum at
 12 cores and 1500 B (TRex for A/L as in M1; blaster through the tunnel with one
@@ -73,7 +74,7 @@ def bg_cmd(system, mpps, secs):
 
 def sockperf(system, size, secs):
     cli, srv = ADDR[system]
-    out = rv.ssh(CLIENT, f"sockperf ping-pong -i {srv} -p {PORT} --client_ip {cli} -t {secs} -m {size - 28} --full-rtt",
+    out = rv.ssh(CLIENT, f"sockperf ping-pong -i {srv} -p {PORT} --client_ip {cli} -t {secs} -m {size - 28} --mps 10000 --full-rtt",
                  check=False, timeout=secs + 60)
     pct = {k: float(v) for k, v in re.findall(r"percentile\s+([\d.]+)\s*=\s*([\d.]+)", out)}
     obs = re.search(r"(\d+) observations", out)

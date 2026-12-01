@@ -1,0 +1,66 @@
+2026-12-01 09:43:59  Lb N=1     64B rep1: 1.207 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 09:45:10  Lb N=1     64B rep2: 1.203 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 09:46:21  Lb N=1     64B rep3: 1.204 Mpps rejected (rx_xdp_drop) busy 100% nic 90.57 Mpps dut_bottleneck=True
+2026-12-01 09:47:05  Lb N=1   1500B rep1: 1.187 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 09:47:48  Lb N=1   1500B rep2: 1.185 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 09:48:32  Lb N=1   1500B rep3: 1.178 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 09:49:16  Lb N=1   8192B rep1: 1.118 Mpps rejected (rx_xdp_drop) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 09:49:59  Lb N=1   8192B rep2: 1.114 Mpps rejected (rx_xdp_drop) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 09:50:43  Lb N=1   8192B rep3: 1.112 Mpps rejected (rx_xdp_drop) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 09:51:59  Lb N=12    64B rep1: 12.139 Mpps rejected (rx_xdp_drop) busy 100% nic 90.59 Mpps dut_bottleneck=True
+2026-12-01 09:53:10  Lb N=12    64B rep2: 12.144 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 09:54:21  Lb N=12    64B rep3: 12.151 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 09:55:05  Lb N=12  1500B rep1: 6.616 Mpps rejected (rx_xdp_drop) busy 9% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 09:55:48  Lb N=12  1500B rep2: 6.528 Mpps rejected (rx_xdp_drop) busy 11% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 09:56:32  Lb N=12  1500B rep3: 6.499 Mpps rejected (rx_xdp_drop) busy 11% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 09:57:16  Lb N=12  8192B rep1: 1.373 Mpps rejected (rx_xdp_drop) busy 9% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 09:57:59  Lb N=12  8192B rep2: 1.376 Mpps rejected (rx_xdp_drop) busy 8% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 09:58:43  Lb N=12  8192B rep3: 1.376 Mpps rejected (rx_xdp_drop) busy 11% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 09:59:57  Lj N=1     64B rep1: 1.148 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.59 Mpps dut_bottleneck=True
+2026-12-01 10:01:09  Lj N=1     64B rep2: 1.147 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 10:02:20  Lj N=1     64B rep3: 1.146 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 10:03:03  Lj N=1   1500B rep1: 1.128 Mpps rejected (ip_prerouting_passed) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:03:47  Lj N=1   1500B rep2: 1.128 Mpps rejected (ip_prerouting_passed) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:04:30  Lj N=1   1500B rep3: 1.129 Mpps rejected (ip_prerouting_passed) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:05:14  Lj N=1   8192B rep1: 1.063 Mpps rejected (ip_prerouting_passed) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 10:05:57  Lj N=1   8192B rep2: 1.058 Mpps rejected (ip_prerouting_passed) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 10:06:41  Lj N=1   8192B rep3: 1.059 Mpps rejected (ip_prerouting_passed) busy 100% nic 1.51 Mpps dut_bottleneck=True
+2026-12-01 10:07:57  Lj N=12    64B rep1: 11.461 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.57 Mpps dut_bottleneck=True
+2026-12-01 10:09:08  Lj N=12    64B rep2: 11.471 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 10:10:20  Lj N=12    64B rep3: 11.475 Mpps rejected (ip_prerouting_passed) busy 100% nic 90.60 Mpps dut_bottleneck=True
+2026-12-01 10:11:03  Lj N=12  1500B rep1: 6.523 Mpps rejected (ip_prerouting_passed) busy 13% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:11:47  Lj N=12  1500B rep2: 6.494 Mpps rejected (ip_prerouting_passed) busy 13% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:12:30  Lj N=12  1500B rep3: 6.492 Mpps rejected (ip_prerouting_passed) busy 13% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:13:14  Lj N=12  8192B rep1: 1.354 Mpps rejected (ip_prerouting_passed) busy 0% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:13:57  Lj N=12  8192B rep2: 1.353 Mpps rejected (ip_prerouting_passed) busy 0% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:14:41  Lj N=12  8192B rep3: 1.353 Mpps rejected (ip_prerouting_passed) busy 0% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:15:56 Lju N=1     64B rep1: 3.759 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 10:17:07 Lju N=1     64B rep2: 3.756 Mpps rejected (rx_xdp_drop) busy 100% nic 90.56 Mpps dut_bottleneck=True
+2026-12-01 10:18:18 Lju N=1     64B rep3: 3.768 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 10:19:02 Lju N=1   1500B rep1: 3.508 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:19:45 Lju N=1   1500B rep2: 3.516 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:20:29 Lju N=1   1500B rep3: 3.519 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 10:21:12 Lju N=1   8192B rep1: 1.381 Mpps rejected (rx_xdp_drop) busy 45% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:21:56 Lju N=1   8192B rep2: 1.380 Mpps rejected (rx_xdp_drop) busy 45% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:22:39 Lju N=1   8192B rep3: 1.380 Mpps rejected (rx_xdp_drop) busy 45% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:23:55 Lju N=12    64B rep1: 14.484 Mpps rejected (rx_xdp_drop) busy 9% nic 90.56 Mpps dut_bottleneck=False
+2026-12-01 10:25:07 Lju N=12    64B rep2: 13.741 Mpps rejected (rx_xdp_drop) busy 8% nic 90.58 Mpps dut_bottleneck=False
+2026-12-01 10:26:18 Lju N=12    64B rep3: 13.575 Mpps rejected (rx_xdp_drop) busy 7% nic 90.59 Mpps dut_bottleneck=False
+2026-12-01 10:27:01 Lju N=12  1500B rep1: 6.402 Mpps rejected (rx_xdp_drop) busy 3% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:27:45 Lju N=12  1500B rep2: 6.404 Mpps rejected (rx_xdp_drop) busy 2% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:28:28 Lju N=12  1500B rep3: 6.398 Mpps rejected (rx_xdp_drop) busy 3% nic 7.94 Mpps dut_bottleneck=False
+2026-12-01 10:29:12 Lju N=12  8192B rep1: 1.371 Mpps rejected (rx_xdp_drop) busy 7% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:29:56 Lju N=12  8192B rep2: 1.379 Mpps rejected (rx_xdp_drop) busy 7% nic 1.51 Mpps dut_bottleneck=False
+2026-12-01 10:30:39 Lju N=12  8192B rep3: 1.376 Mpps rejected (rx_xdp_drop) busy 8% nic 1.51 Mpps dut_bottleneck=False
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 281, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 264, in main
+    r = point(v, n, cpus, size, rep, a.kprobe)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 157, in point
+    flows = wg_indices() if v == "Wb" else wg_junk_flows()
+            ^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 95, in wg_indices
+    raise RuntimeError(f"WireGuard: captured receiver indices for {len(flows)} of {8 * len(rv.PEERS)} flows")
+RuntimeError: WireGuard: captured receiver indices for 8 of 24 flows

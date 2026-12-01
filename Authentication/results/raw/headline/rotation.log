@@ -1,0 +1,4 @@
+2026-12-01 10:38:34 control: sent 908467617 delivered 908467584 mac_fail 0 missing 33 rotations 0 achieved 3.01 Mpps (target 3.04)
+2026-12-01 10:43:36 every_60s: sent 907255645 delivered 907210064 mac_fail 45552 missing 29 rotations 4 achieved 3.00 Mpps (target 3.04)
+2026-12-01 10:48:38 every_10s: sent 897195684 delivered 896785276 mac_fail 410372 missing 36 rotations 29 achieved 2.97 Mpps (target 3.04)
+2026-12-01 10:53:40 every_1s: sent 908283676 delivered 904710227 mac_fail 3573421 missing 28 rotations 299 achieved 3.01 Mpps (target 3.04)

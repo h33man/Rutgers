@@ -1,0 +1,115 @@
+2026-12-01 13:49:19 mem L N=1000 rep1: kernel 0.1 MB (111 B/sender) setup 0.0 s
+2026-12-01 13:49:39 mem L N=1000 rep2: kernel 0.0 MB (25 B/sender) setup 0.0 s
+2026-12-01 13:50:00 mem L N=1000 rep3: kernel 0.0 MB (12 B/sender) setup 0.0 s
+2026-12-01 13:50:20 mem L N=10000 rep1: kernel 2.3 MB (228 B/sender) setup 0.1 s
+2026-12-01 13:50:40 mem L N=10000 rep2: kernel 1.4 MB (143 B/sender) setup 0.1 s
+2026-12-01 13:51:00 mem L N=10000 rep3: kernel 1.3 MB (129 B/sender) setup 0.1 s
+2026-12-01 13:51:21 mem L N=100000 rep1: kernel 25.7 MB (257 B/sender) setup 0.4 s
+2026-12-01 13:51:41 mem L N=100000 rep2: kernel 24.0 MB (240 B/sender) setup 0.4 s
+2026-12-01 13:52:02 mem L N=100000 rep3: kernel 23.7 MB (237 B/sender) setup 0.4 s
+2026-12-01 13:52:27 mem L N=1000000 rep1: kernel 268.3 MB (268 B/sender) setup 4.1 s
+2026-12-01 13:52:47 mem Lg N=1000 rep1: kernel -0.0 MB (-0 B/sender) setup 0.0 s
+2026-12-01 13:53:07 mem Lg N=1000 rep2: kernel -0.1 MB (-0 B/sender) setup 0.0 s
+2026-12-01 13:53:27 mem Lg N=1000 rep3: kernel -0.0 MB (-0 B/sender) setup 0.0 s
+2026-12-01 13:54:04 mem W N=1000 rep1: kernel 36.1 MB (36102 B/sender) setup 0.1 s
+2026-12-01 13:54:39 mem W N=1000 rep2: kernel 33.3 MB (33321 B/sender) setup 0.1 s
+2026-12-01 13:55:15 mem W N=1000 rep3: kernel 32.2 MB (32186 B/sender) setup 0.1 s
+2026-12-01 13:57:02 mem W N=10000 rep1: kernel 387.4 MB (38744 B/sender) setup 0.7 s
+2026-12-01 13:58:49 mem W N=10000 rep2: kernel 383.5 MB (38350 B/sender) setup 0.7 s
+2026-12-01 14:00:37 mem W N=10000 rep3: kernel 382.6 MB (38263 B/sender) setup 0.7 s
+2026-12-01 14:14:07 mem W N=100000 rep1: kernel 4070.0 MB (40700 B/sender) setup 7.2 s
+2026-12-01 14:27:41 mem W N=100000 rep2: kernel 4065.8 MB (40658 B/sender) setup 7.1 s
+2026-12-01 14:41:19 mem W N=100000 rep3: kernel 4060.2 MB (40602 B/sender) setup 7.1 s
+2026-12-01 16:54:56 mem W N=1000000 rep1: kernel 40951.5 MB (40952 B/sender) setup 91.9 s
+2026-12-01 16:55:24 mem G N=1000 rep1: kernel 4.1 MB (4067 B/sender) setup 0.1 s
+2026-12-01 16:55:52 mem G N=1000 rep2: kernel 2.0 MB (1987 B/sender) setup 0.1 s
+2026-12-01 16:56:21 mem G N=1000 rep3: kernel 1.5 MB (1540 B/sender) setup 0.1 s
+2026-12-01 16:56:50 mem G N=10000 rep1: kernel 62.8 MB (6277 B/sender) setup 1.0 s
+2026-12-01 16:57:19 mem G N=10000 rep2: kernel 59.9 MB (5988 B/sender) setup 1.0 s
+2026-12-01 16:57:48 mem G N=10000 rep3: kernel 58.8 MB (5877 B/sender) setup 1.0 s
+2026-12-01 16:58:32 mem G N=100000 rep1: kernel 685.5 MB (6855 B/sender) setup 13.9 s
+2026-12-01 16:59:15 mem G N=100000 rep2: kernel 667.3 MB (6673 B/sender) setup 13.9 s
+2026-12-01 16:59:58 mem G N=100000 rep3: kernel 666.0 MB (6660 B/sender) setup 13.7 s
+2026-12-01 17:05:31 mem G N=1000000 rep1: kernel 6955.3 MB (6955 B/sender) setup 290.7 s
+2026-12-01 17:06:50 L N_cfg=0 64B rep1: 0.676 Mpps dut_bottleneck=True
+2026-12-01 17:08:01 L N_cfg=0 64B rep2: 0.677 Mpps dut_bottleneck=True
+2026-12-01 17:09:12 L N_cfg=0 64B rep3: 0.677 Mpps dut_bottleneck=True
+2026-12-01 17:10:24 L N_cfg=0 64B rep4: 0.680 Mpps dut_bottleneck=True
+2026-12-01 17:11:35 L N_cfg=0 64B rep5: 0.675 Mpps dut_bottleneck=True
+2026-12-01 17:12:18 L N_cfg=0 1500B rep1: 0.674 Mpps dut_bottleneck=True
+2026-12-01 17:13:02 L N_cfg=0 1500B rep2: 0.673 Mpps dut_bottleneck=True
+2026-12-01 17:13:45 L N_cfg=0 1500B rep3: 0.669 Mpps dut_bottleneck=True
+2026-12-01 17:14:29 L N_cfg=0 1500B rep4: 0.672 Mpps dut_bottleneck=True
+2026-12-01 17:15:12 L N_cfg=0 1500B rep5: 0.671 Mpps dut_bottleneck=True
+2026-12-01 17:16:25 L N_cfg=1000 64B rep1: 0.657 Mpps dut_bottleneck=True
+2026-12-01 17:17:36 L N_cfg=1000 64B rep2: 0.660 Mpps dut_bottleneck=True
+2026-12-01 17:18:47 L N_cfg=1000 64B rep3: 0.658 Mpps dut_bottleneck=True
+2026-12-01 17:19:59 L N_cfg=1000 64B rep4: 0.656 Mpps dut_bottleneck=True
+2026-12-01 17:21:10 L N_cfg=1000 64B rep5: 0.656 Mpps dut_bottleneck=True
+2026-12-01 17:21:53 L N_cfg=1000 1500B rep1: 0.649 Mpps dut_bottleneck=True
+2026-12-01 17:22:37 L N_cfg=1000 1500B rep2: 0.652 Mpps dut_bottleneck=True
+2026-12-01 17:23:20 L N_cfg=1000 1500B rep3: 0.653 Mpps dut_bottleneck=True
+2026-12-01 17:24:04 L N_cfg=1000 1500B rep4: 0.654 Mpps dut_bottleneck=True
+2026-12-01 17:24:47 L N_cfg=1000 1500B rep5: 0.649 Mpps dut_bottleneck=True
+2026-12-01 17:26:04 L N_cfg=1000000 64B rep1: 0.633 Mpps dut_bottleneck=True
+2026-12-01 17:27:16 L N_cfg=1000000 64B rep2: 0.633 Mpps dut_bottleneck=True
+2026-12-01 17:28:27 L N_cfg=1000000 64B rep3: 0.637 Mpps dut_bottleneck=True
+2026-12-01 17:29:38 L N_cfg=1000000 64B rep4: 0.633 Mpps dut_bottleneck=True
+2026-12-01 17:30:49 L N_cfg=1000000 64B rep5: 0.633 Mpps dut_bottleneck=True
+2026-12-01 17:31:33 L N_cfg=1000000 1500B rep1: 0.627 Mpps dut_bottleneck=True
+2026-12-01 17:32:16 L N_cfg=1000000 1500B rep2: 0.626 Mpps dut_bottleneck=True
+2026-12-01 17:33:00 L N_cfg=1000000 1500B rep3: 0.626 Mpps dut_bottleneck=True
+2026-12-01 17:33:43 L N_cfg=1000000 1500B rep4: 0.623 Mpps dut_bottleneck=True
+2026-12-01 17:34:27 L N_cfg=1000000 1500B rep5: 0.628 Mpps dut_bottleneck=True
+2026-12-01 17:35:17 W N_cfg=0 64B rep1: 0.489 Mpps dut_bottleneck=True
+2026-12-01 17:36:03 W N_cfg=0 64B rep2: 0.435 Mpps dut_bottleneck=True
+2026-12-01 17:36:50 W N_cfg=0 64B rep3: 0.458 Mpps dut_bottleneck=True
+2026-12-01 17:37:36 W N_cfg=0 64B rep4: 0.459 Mpps dut_bottleneck=True
+2026-12-01 17:38:23 W N_cfg=0 64B rep5: 0.483 Mpps dut_bottleneck=True
+2026-12-01 17:39:10 W N_cfg=0 1500B rep1: 0.212 Mpps dut_bottleneck=True
+2026-12-01 17:39:56 W N_cfg=0 1500B rep2: 0.220 Mpps dut_bottleneck=True
+2026-12-01 17:40:42 W N_cfg=0 1500B rep3: 0.212 Mpps dut_bottleneck=True
+2026-12-01 17:41:28 W N_cfg=0 1500B rep4: 0.212 Mpps dut_bottleneck=True
+2026-12-01 17:42:14 W N_cfg=0 1500B rep5: 0.231 Mpps dut_bottleneck=True
+2026-12-01 17:43:07 W N_cfg=1000 64B rep1: 0.371 Mpps dut_bottleneck=True
+2026-12-01 17:44:00 W N_cfg=1000 64B rep2: 0.367 Mpps dut_bottleneck=True
+2026-12-01 17:44:51 W N_cfg=1000 64B rep3: 0.365 Mpps dut_bottleneck=True
+2026-12-01 17:45:43 W N_cfg=1000 64B rep4: 0.365 Mpps dut_bottleneck=True
+2026-12-01 17:46:34 W N_cfg=1000 64B rep5: 0.372 Mpps dut_bottleneck=True
+2026-12-01 17:47:26 W N_cfg=1000 1500B rep1: 0.229 Mpps dut_bottleneck=True
+2026-12-01 17:48:18 W N_cfg=1000 1500B rep2: 0.240 Mpps dut_bottleneck=True
+2026-12-01 17:49:11 W N_cfg=1000 1500B rep3: 0.241 Mpps dut_bottleneck=True
+2026-12-01 17:50:03 W N_cfg=1000 1500B rep4: 0.226 Mpps dut_bottleneck=True
+2026-12-01 17:50:55 W N_cfg=1000 1500B rep5: 0.216 Mpps dut_bottleneck=True
+2026-12-01 17:53:36 W N_cfg=1000000 64B rep1: 0.352 Mpps dut_bottleneck=True
+2026-12-01 19:40:28 W N_cfg=1000000 64B rep2: 0.441 Mpps dut_bottleneck=True
+2026-12-01 21:26:08 W N_cfg=1000000 64B rep3: 0.455 Mpps dut_bottleneck=True
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/m10_state.py", line 453, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/m10_state.py", line 441, in main
+    part_thr_a(f"{a.out_dir}/thr_a.jsonl", a.thr_a_n, a.ipsec_timeout)
+  File "/root/Rutgers/Authentication/bench/m10_state.py", line 300, in part_thr_a
+    r = rv.point(system, 1, cpus, size, rep)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 229, in point
+    wg = wg_fresh_tunnels() if system == "W" else None
+         ^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 211, in wg_fresh_tunnels
+    sh(f"{B}/tunnels.sh wg up")
+  File "/root/Rutgers/Authentication/bench/run_verify.py", line 54, in sh
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, **kw)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
