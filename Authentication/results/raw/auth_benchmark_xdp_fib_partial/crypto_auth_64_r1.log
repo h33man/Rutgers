@@ -1,0 +1,58 @@
+======================================================================
+Sockperf-based UDP Benchmark Tool
+======================================================================
+Configuration:
+  Destination IP: 10.8.9.24
+  Packet size: 64 bytes
+  Duration: 10 seconds
+  Mode: both
+  Phase: crypto_auth
+  Output: /root/auth_xdp_r1.json
+
+======================================================================
+Bandwidth Test
+======================================================================
+
+Running bandwidth test...
+  Duration: 10 seconds
+  Packet size: 64 bytes
+  Running 10 x 1-second tests for std dev...
+    Sample 1: 66.26 Mbps
+    Sample 2: 62.79 Mbps
+    Sample 3: 64.00 Mbps
+    Sample 4: 66.56 Mbps
+    Sample 5: 65.75 Mbps
+    Sample 6: 65.42 Mbps
+    Sample 7: 66.26 Mbps
+    Sample 8: 63.38 Mbps
+    Sample 9: 66.28 Mbps
+    Sample 10: 64.76 Mbps
+  ✓ Bandwidth: 65.15 Mbps
+  ✓ Bandwidth std dev: 1.35 Mbps
+  ✓ Packets sent: 2372962
+
+======================================================================
+RTT Test
+======================================================================
+
+Running RTT test...
+  Samples: 100
+  Packet size: 64 bytes
+  ✓ RTT: 50.519 ± 6.758000 µs
+  ✓ Range: 45.086 - 62.410 µs
+  ✓ Success: 0/0
+
+======================================================================
+Summary
+======================================================================
+Bandwidth: 65.15 Mbps (0.07 Gbps)
+Packets sent: 2372962
+RTT: 50.519 ± 6.758 µs
+Range: 45.086 - 62.410 µs
+Success: 0/0
+
+✓ Results saved to: /root/auth_xdp_r1.json
+
+======================================================================
+Complete!
+======================================================================

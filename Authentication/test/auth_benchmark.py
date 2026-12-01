@@ -268,6 +268,13 @@ def write_json_results(filename, dst_ip, packet_size, duration,
                 "art_delay": {}
             }
         }
+
+    # Phases added later (veth_fwd: veth path, no signing; xdp_auth: LiHA signed at XDP on the veth)
+    for ph in ("crypto_auth", "chacha_auth", "veth_fwd", "xdp_auth"):
+        data["results"].setdefault(ph, {
+            "bandwidth": {}, "bandwidth_std": {}, "rtt": {},
+            "rtt_std": {}, "rtt_min": {}, "rtt_max": {}, "packets_sent": {}
+        })
     
     # Update results
     if phase == "art_delay" and loop_count >= 0:
@@ -329,7 +336,7 @@ Note: Requires sockperf server running on destination:
     parser.add_argument("-o", "--output", default="udp_benchmark_results.json",
                        help="Output JSON file (default: udp_benchmark_results.json)")
     parser.add_argument("-a", "--phase", nargs='+', default=['no_auth'],
-                       help="Phase: no_auth, ebpf_auth, kernel_auth, crypto_auth, chacha_auth, or 'art_delay N'")
+                       help="Phase: no_auth, ebpf_auth, kernel_auth, crypto_auth, chacha_auth, veth_fwd, xdp_auth, or 'art_delay N'")
     
     args = parser.parse_args()
     

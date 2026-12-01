@@ -1,0 +1,33 @@
+xdp egress up: mode none, netns liha_tx src 10.8.9.238, key map 340, use_kfunc 2, tx ifindex 6
+udp snmp fields: InDatagrams InErrors RcvbufErrors InCsumErrors
+=== rep 1  no_auth  64B
+   Bandwidth: 89.77 Mbps (0.09 Gbps)
+   RTT: 48.103 ± 3.488 µs
+   Range: 44.484 - 54.448 µs
+   DUT: nic_rx=3269857 udp_in=3232078 udp_err=0 csum_err=0 xdp_drop=0 (client sent 3269796)
+=== rep 1  no_auth  1500B
+   Bandwidth: 3465.08 Mbps (3.47 Gbps)
+   RTT: 50.309 ± 2.314 µs
+   Range: 46.041 - 53.410 µs
+   DUT: nic_rx=3086895 udp_in=2998861 udp_err=0 csum_err=0 xdp_drop=0 (client sent 3086837)
+=== rep 1  no_auth  8192B
+   Bandwidth: 14114.62 Mbps (14.11 Gbps)
+   RTT: 58.066 ± 15.169 µs
+   Range: 39.094 - 77.237 µs
+   DUT: nic_rx=2267173 udp_in=1372539 udp_err=0 csum_err=0 xdp_drop=0 (client sent 2267110)
+=== rep 1  crypto_auth  64B
+   Bandwidth: 65.15 Mbps (0.07 Gbps)
+   RTT: 50.519 ± 6.758 µs
+   Range: 45.086 - 62.410 µs
+   DUT: nic_rx=2373026 udp_in=2373030 udp_err=0 csum_err=0 xdp_drop=0 (client sent 2372962)
+=== rep 1  crypto_auth  1500B
+   Bandwidth: 2411.10 Mbps (2.41 Gbps)
+   RTT: 54.607 ± 26.268 µs
+   Range: 44.225 - 124.593 µs
+   DUT: nic_rx=2147967 udp_in=2147991 udp_err=0 csum_err=0 xdp_drop=0 (client sent 2147906)
+=== rep 1  crypto_auth  8192B
+   Bandwidth: 8213.57 Mbps (8.21 Gbps)
+   RTT: 66.216 ± 5.018 µs
+   Range: 57.553 - 74.207 µs
+   DUT: nic_rx=1319337 udp_in=1246214 udp_err=0 csum_err=0 xdp_drop=0 (client sent 1319279)
+=== rep 1  veth_fwd  64B
