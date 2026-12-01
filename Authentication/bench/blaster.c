@@ -8,7 +8,10 @@
  * ip_len is the IPv4 packet length before any authentication or tunnel
  * overhead (payload = ip_len - 28). Thread i binds to source port 20000+i and,
  * when -S is given, to source address S[i % n], so RSS and tunnel selectors
- * see distinct flows. With -D, thread i sends to D[i % n] instead of -d (used
+ * see distinct flows. With more sources than threads, thread i owns sources
+ * i, i+T, i+2T, ... (one socket each, source port 20000+j) and sends one
+ * batch on each in turn, so every source (an IPsec SA) is used by exactly one
+ * thread and its sequence numbers stay in order. With -D, thread i sends to D[i % n] instead of -d (used
  * when the DUT is the sender and the flows go to several peers / tunnels). Goes through the normal socket path, so TC egress
  * (LiHA signing), WireGuard and xfrm all apply.
  *
@@ -54,22 +57,26 @@ static void *worker(void *arg)
 	CPU_SET(cfg.cpus[id], &set);
 	pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
 
-	int fd = socket(AF_INET, SOCK_DGRAM, 0);
-	struct sockaddr_in src = { .sin_family = AF_INET, .sin_port = htons(20000 + id) };
-	if (cfg.nsrc)
-		inet_pton(AF_INET, cfg.srcs[id % cfg.nsrc], &src.sin_addr);
-	if (bind(fd, (void *)&src, sizeof(src))) {
-		perror("bind");
-		exit(1);
+	int fds[MAX_THREADS], nfd = 0;
+	for (int j = (int)id; j < (cfg.nsrc > cfg.ncpu ? cfg.nsrc : (int)id + 1); j += cfg.ncpu) {
+		int fd = socket(AF_INET, SOCK_DGRAM, 0);
+		struct sockaddr_in src = { .sin_family = AF_INET, .sin_port = htons(20000 + j) };
+		if (cfg.nsrc)
+			inet_pton(AF_INET, cfg.srcs[j % cfg.nsrc], &src.sin_addr);
+		if (bind(fd, (void *)&src, sizeof(src))) {
+			perror("bind");
+			exit(1);
+		}
+		struct sockaddr_in dst = { .sin_family = AF_INET, .sin_port = htons(cfg.port) };
+		inet_pton(AF_INET, cfg.ndst ? cfg.dsts[id % cfg.ndst] : cfg.dst, &dst.sin_addr);
+		if (connect(fd, (void *)&dst, sizeof(dst))) {
+			perror("connect");
+			exit(1);
+		}
+		int sndbuf = 64 << 20;
+		setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &sndbuf, sizeof(sndbuf));
+		fds[nfd++] = fd;
 	}
-	struct sockaddr_in dst = { .sin_family = AF_INET, .sin_port = htons(cfg.port) };
-	inet_pton(AF_INET, cfg.ndst ? cfg.dsts[id % cfg.ndst] : cfg.dst, &dst.sin_addr);
-	if (connect(fd, (void *)&dst, sizeof(dst))) {
-		perror("connect");
-		exit(1);
-	}
-	int sndbuf = 64 << 20;
-	setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &sndbuf, sizeof(sndbuf));
 
 	size_t len = cfg.ip_len - 28;
 	char *buf = calloc(1, len);
@@ -84,19 +91,22 @@ static void *worker(void *arg)
 	}
 
 	double start = now();
+	int turn = 0;
 	while (!atomic_load_explicit(&stop, memory_order_relaxed)) {
 		if (cfg.rate) {   /* simple pacing for the latency-under-load runs */
 			double due = start + (double)sent[id] / cfg.rate;
 			while (now() < due && !stop)
 				;
 		}
-		int n = sendmmsg(fd, msgs, cfg.batch, 0);
+		int n = sendmmsg(fds[turn], msgs, cfg.batch, 0);
+		turn = (turn + 1) % nfd;
 		if (n > 0)
 			sent[id] += n;
 		else if (errno != EAGAIN && errno != ENOBUFS)
 			errs[id]++;
 	}
-	close(fd);
+	for (int i = 0; i < nfd; i++)
+		close(fds[i]);
 	return NULL;
 }
 

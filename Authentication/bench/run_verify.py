@@ -34,6 +34,18 @@ IF = "DATA1a"
 NET, VAULT = "10.8.9.0/24", "https://10.8.9.28:8200"
 TREX_HOSTS = {"srv3": 0, "srv6": 64}           # host -> source offset (64 sources each)
 PEERS = {"srv3": 3, "srv6": 6, "srv7": 7}
+TREX_NSRC = 64
+PEER_K = {"srv3": 8, "srv6": 8, "srv7": 8}     # tunnel flows per peer
+# Equal-flow mode (LIHA_FLOWS=64): every system offers the same 64 flows from the
+# same 64 source addresses 10.8.9.190-253 -- TRex sources for A/B/Bd/Lc/L,
+# IPsec outer addresses (22+21+21 SAs), and 64 WireGuard peers.
+if os.environ.get("LIHA_FLOWS") == "64":
+    TREX_HOSTS = {"srv3": 90, "srv6": 122}     # 10.8.9.(100+offset) .. +31
+    TREX_NSRC = 32
+    PEER_K = {"srv3": 22, "srv6": 21, "srv7": 21}
+    os.environ["KS"] = " ".join(str(PEER_K[h]) for h in PEERS)
+    os.environ["OUTER_BASE"] = "190"
+NFLOWS_TUN = sum(PEER_K.values())
 WARM, WIN = 10, 30
 WG_AFTER_UP = None
 
@@ -104,7 +116,7 @@ def gen_cmds(system, size, secs):
     if system in ("A", "B", "Bd", "Lc", "L"):
         kind = "plain" if system in ("A", "B", "Bd") else "valid"
         return {h: (f"python3 /root/liha/bench/trex/liha_stl.py --kind {kind} --size {size} --rate 100% "
-                    f"--duration {secs} --nsrc 64 --src-offset {off} --key-file /root/bench-secrets/liha.key")
+                    f"--duration {secs} --nsrc {TREX_NSRC} --src-offset {off} --key-file /root/bench-secrets/liha.key")
                 for h, off in TREX_HOSTS.items()}
     net, dst = ("10.9", "10.9.0.24") if system == "W" else ("10.10", "10.10.0.24")
     if system == "W":
@@ -115,7 +127,7 @@ def gen_cmds(system, size, secs):
         # valid packets before decryption (seen in the first M1 run: XfrmInStateSeqError).
         cpus = ",".join(str(c) for c in range(1, 16, 2))      # 8 threads = 8 SAs per peer
     return {h: (f"/root/liha/bench/blaster -d {dst} -s {size} -t {secs} -c {cpus} "
-                f"-S {','.join(f'{net}.{p}.{k}' for k in range(1, 9))}")
+                f"-S {','.join(f'{net}.{p}.{k}' for k in range(1, PEER_K[h] + 1))}")
             for h, p in PEERS.items()}
 
 
@@ -201,13 +213,13 @@ def wg_fresh_tunnels(tries=3):
             WG_AFTER_UP()
         t0 = int(time.time())
         for h, p in PEERS.items():      # one ping per flow triggers that interface's handshake
-            ssh(h, " ".join(f"ping -c1 -W2 -I 10.9.{p}.{k} 10.9.0.24 >/dev/null 2>&1 &" for k in range(1, 9)) + " wait",
+            ssh(h, " ".join(f"ping -c1 -W2 -I 10.9.{p}.{k} 10.9.0.24 >/dev/null 2>&1 &" for k in range(1, PEER_K[h] + 1)) + " wait",
                 check=False, timeout=30)
         deadline = time.time() + 15
         while time.time() < deadline:
             hs = wg_handshakes()
             ok = sum(1 for v in hs.values() if v >= t0)
-            if ok == 8 * len(PEERS):      # extra M10 peers have no endpoint and never handshake
+            if ok == NFLOWS_TUN:      # extra M10 peers have no endpoint and never handshake
                 return {"peers": len(hs), "handshaked": ok, "attempt": attempt}
             time.sleep(0.5)
     raise RuntimeError(f"WireGuard: only {ok}/{len(hs)} peers completed a handshake after {tries} tries")

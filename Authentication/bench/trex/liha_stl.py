@@ -78,7 +78,7 @@ def main():
         srcs = [f"10.99.{(a.src_offset + i) // 250}.{(a.src_offset + i) % 250 + 1}" for i in range(a.nsrc)]   # no key for 10.99/16
     else:
         srcs = [f"10.8.9.{100 + a.src_offset + i}" for i in range(a.nsrc)]   # inside 10.8.9.0/24
-        assert 100 + a.src_offset + a.nsrc <= 229   # .230-.253 are the IPsec outer addresses
+        assert 100 + a.src_offset + a.nsrc <= 254   # equal-flow runs reuse the IPsec outer range .190-.253 (never at the same time)
 
     eth = bytes.fromhex(DUT_MAC.replace(":", "")) + bytes(6) + b"\x08\x00"   # src MAC filled by TRex
     streams = [STLStream(packet=STLPktBuilder(pkt=Ether(eth + build(a.kind, a.size, key, s, a.src_offset + i))),

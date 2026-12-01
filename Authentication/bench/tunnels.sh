@@ -17,6 +17,16 @@
 # Senders: blaster -d <DUT inner> -S <inner srcs> on each peer.
 set -euo pipefail
 PEERS=(srv3 srv6 srv7); PNUM=(3 6 7); K=${K:-8}
+# Flows per peer (default K each). Equal-flow runs: KS="22 21 21" OUTER_BASE=190, so the
+# 64 IPsec outer addresses are 10.8.9.190-253, the same 64 sources TRex uses for A/LiHA.
+read -r -a KS <<< "${KS:-$K $K $K}"
+OUTER_BASE=${OUTER_BASE:-}
+outer_of() {   # $1 = peer index, $2 = flow k
+  if [ -n "$OUTER_BASE" ]; then
+    local off=0 j; for ((j = 0; j < $1; j++)); do off=$((off + KS[j])); done
+    echo "10.8.9.$((OUTER_BASE + off + $2))"
+  else echo "10.8.9.$((230 + 8*$1 + $2))"; fi
+}
 DUT_OUT=10.8.9.24; IF=DATA1a
 ssh_p() { ssh -o BatchMode=yes root@"$1".sb9.cosmos-lab.org "${@:2}"; }
 
@@ -30,7 +40,7 @@ wg_up() {
   for i in "${!PEERS[@]}"; do
     local h=${PEERS[$i]} p=${PNUM[$i]}
     # each peer creates its K interfaces and prints "<k> <pubkey>"
-    ssh_p "$h" bash -s "$p" "$K" "$dpub" "$DUT_OUT" > /tmp/wg_pub_$h <<'EOS'
+    ssh_p "$h" bash -s "$p" "${KS[$i]}" "$dpub" "$DUT_OUT" > /tmp/wg_pub_$h <<'EOS'
 p=$1; K=$2; dpub=$3; dut=$4
 for k in $(seq 0 $((K-1))); do
   priv=$(wg genkey); ip link del wgb$k 2>/dev/null || true
@@ -71,8 +81,8 @@ ipsec_up() {
   for i in "${!PEERS[@]}"; do
     local h=${PEERS[$i]} p=${PNUM[$i]} cmds_dut="" cmds_peer=""
     cmds_peer+="ip route replace 10.10.0.24/32 via $DUT_OUT dev $IF;"
-    for k in $(seq 0 $((K-1))); do
-      local outer=10.8.9.$((230 + 8*i + k)) inner=10.10.$p.$((k+1))
+    for k in $(seq 0 $((KS[i]-1))); do
+      local outer; outer=$(outer_of "$i" "$k"); local inner=10.10.$p.$((k+1))
       local spi_in spi_out key_in key_out
       spi_in=$(printf '0x%x' $((0x1000 + 32*p + k)))    # peer -> DUT
       spi_out=$(printf '0x%x' $((0x2000 + 32*p + k)))   # DUT -> peer
@@ -102,7 +112,8 @@ ipsec_down() {
   for i in "${!PEERS[@]}"; do
     local h=${PEERS[$i]} p=${PNUM[$i]}
     ssh_p "$h" "ip xfrm state flush; ip xfrm policy flush; ip route del 10.10.0.24/32 2>/dev/null;
-      for k in \$(seq 0 31); do ip addr del 10.8.9.\$((230+8*$i+k))/24 dev $IF 2>/dev/null; ip addr del 10.10.$p.\$((k+1))/32 dev lo 2>/dev/null; done; true"
+      for k in \$(seq 0 31); do ip addr del 10.10.$p.\$((k+1))/32 dev lo 2>/dev/null; done;
+      for a in \$(seq 190 253); do ip addr del 10.8.9.\$a/24 dev $IF 2>/dev/null; done; true"
   done
 }
 
