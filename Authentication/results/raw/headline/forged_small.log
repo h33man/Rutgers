@@ -1,0 +1,8 @@
+2026-12-01 07:34:56  Lb N=1     64B rep1: 1.192 Mpps rejected (rx_xdp_drop) busy 100% nic 90.58 Mpps dut_bottleneck=True
+2026-12-01 07:35:39  Lb N=1   1500B rep1: 1.161 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True
+2026-12-01 07:37:23  Wb N=1     64B rep1: 0.388 Mpps rejected (fentry_chacha20poly1305_decrypt_calls) busy 100% nic 75.88 Mpps dut_bottleneck=True decrypt_calls=12016684
+2026-12-01 07:38:47  Wb N=1   1500B rep1: 0.259 Mpps rejected (fentry_chacha20poly1305_decrypt_calls) busy 82% nic 6.91 Mpps dut_bottleneck=False decrypt_calls=8080457
+2026-12-01 07:40:16  Gb N=1     64B rep1: 0.690 Mpps rejected (XfrmInStateProtoError) busy 100% nic 79.11 Mpps dut_bottleneck=True
+2026-12-01 07:40:59  Gb N=1   1500B rep1: 0.495 Mpps rejected (XfrmInStateProtoError) busy 100% nic 7.84 Mpps dut_bottleneck=True
+2026-12-01 07:42:21  Mb N=1     64B rep1: 0.705 Mpps rejected (XfrmInStateProtoError) busy 100% nic 79.11 Mpps dut_bottleneck=True
+2026-12-01 07:43:05  Mb N=1   1500B rep1: 0.491 Mpps rejected (XfrmInStateProtoError) busy 100% nic 7.84 Mpps dut_bottleneck=True

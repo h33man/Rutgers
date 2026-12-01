@@ -1,0 +1,14 @@
+2026-12-01 07:32:05  Lb N=1     64B rep1: 1.191 Mpps rejected (rx_xdp_drop) busy 100% nic 54.64 Mpps dut_bottleneck=True GEN_ERROR
+2026-12-01 07:32:49  Lb N=1   1500B rep1: 1.147 Mpps rejected (rx_xdp_drop) busy 100% nic 7.94 Mpps dut_bottleneck=True GEN_ERROR
+Traceback (most recent call last):
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 281, in <module>
+    main()
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 264, in main
+    r = point(v, n, cpus, size, rep, a.kprobe)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 157, in point
+    flows = wg_indices() if v == "Wb" else wg_junk_flows()
+            ^^^^^^^^^^^^
+  File "/root/Rutgers/Authentication/bench/run_forged.py", line 95, in wg_indices
+    raise RuntimeError(f"WireGuard: captured receiver indices for {len(flows)} of {8 * len(rv.PEERS)} flows")
+RuntimeError: WireGuard: captured receiver indices for 64 of 24 flows
